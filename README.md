@@ -6,6 +6,10 @@ Sentinel-1 wake segmentation and historical AIS association around the Channel I
 
 ![WakeWatch showing an August 2024 radar tile, wake outline and AIS evidence](reports/dashboard.png)
 
+## Channel Islands retraining study
+
+The [2022–2024 study](reports/channel-v2/README.md) compares the release and a locally fine-tuned ResNet34 U-Net on identical held-out dates. The [expanded manifest](data/annotations/channel-v2.json) covers 309 reviewed crops from 144 acquisitions. It includes 60 provisional wake-positive crops and 249 challenging negatives. The live map continues to run the original checkpoint. See the [validation protocol](reports/channel-v2/METHODS.md), [CVAT polygons](data/annotations/channel-v2.xml) and [training notebook](notebooks/05_channel_islands_2022_2024.ipynb).
+
 ## Try the public demo
 
 1. Start on **August 11, 2024** (`20240811T14_0`). The saved example loads without GPU time. Select **Run inference** to request a fresh prediction. The two hosts can take time to wake up.
@@ -90,7 +94,7 @@ For the optional [Earth Engine](https://developers.google.com/earth-engine/guide
 
 ## Data and credits
 
-- Contains modified Copernicus Sentinel data (2024). [Microsoft Planetary Computer Sentinel-1 RTC](https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc) supplied terrain-corrected gamma naught. The optional Earth Engine export is a separate sigma naught pathway.
+- Contains modified Copernicus Sentinel data (2022–2024). [Microsoft Planetary Computer Sentinel-1 RTC](https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc) supplied terrain-corrected gamma naught. The optional Earth Engine export is a separate sigma naught pathway.
 - Mazzeo et al., [UEIKAP dataset](https://doi.org/10.5281/zenodo.18391027), CC BY 4.0. Training uses transformed false-colour SAR previews and rasterized wake polygons. Source imagery and weights are excluded from Git.
 - [NOAA MarineCadastre](https://coast.noaa.gov/accessais/) historical AIS points, [NOAA sanctuary boundaries](https://sanctuaries.noaa.gov/library/imast_gis.html), [NOAA ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model) bathymetry, and [GSHHG 2.3.7](https://github.com/GenericMappingTools/gshhg-gmt) coastlines. The chart and derived masks are for research context only.
 - Leaflet 1.9.4, Manrope and IBM Plex Mono are bundled with their license notices.

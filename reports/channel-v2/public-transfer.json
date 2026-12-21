@@ -1,0 +1,880 @@
+{
+  "epoch": 12,
+  "input": "chip_percentiles",
+  "threshold": 0.1,
+  "flips": false,
+  "cleanup": false,
+  "overall": {
+    "chips": 78,
+    "pixels": 20447232,
+    "iou": 0.08524426578521394,
+    "dice": 0.15709691997043004,
+    "precision": 0.6525820067927558,
+    "recall": 0.08929671781851117,
+    "average_precision": 0.16032998862403214,
+    "events": 90,
+    "predicted_events": 51,
+    "event_tp": 12,
+    "event_precision": 0.23529411764705882,
+    "event_recall": 0.13333333333333333,
+    "event_f1": 0.1702127659574468
+  },
+  "passed": {
+    "dice": false,
+    "event_precision": false
+  },
+  "days": 1,
+  "bootstrap95": {
+    "draws": 2000,
+    "dice": {
+      "defined": 2000,
+      "bounds": [
+        0.1571,
+        0.1571
+      ]
+    },
+    "event_precision": {
+      "defined": 2000,
+      "bounds": [
+        0.2353,
+        0.2353
+      ]
+    }
+  },
+  "negative_area_km2": 0.0,
+  "false_events": 0,
+  "false_events_per_100_km2": null,
+  "by_year": {
+    "2024": {
+      "chips": 78,
+      "pixels": 20447232,
+      "iou": 0.08524426578521394,
+      "dice": 0.15709691997043004,
+      "precision": 0.6525820067927558,
+      "recall": 0.08929671781851117,
+      "average_precision": 0.16032998862403214,
+      "events": 90,
+      "predicted_events": 51,
+      "event_tp": 12,
+      "event_precision": 0.23529411764705882,
+      "event_recall": 0.13333333333333333,
+      "event_f1": 0.1702127659574468
+    }
+  },
+  "by_orbit": {
+    "unspecified": {
+      "chips": 78,
+      "pixels": 20447232,
+      "iou": 0.08524426578521394,
+      "dice": 0.15709691997043004,
+      "precision": 0.6525820067927558,
+      "recall": 0.08929671781851117,
+      "average_precision": 0.16032998862403214,
+      "events": 90,
+      "predicted_events": 51,
+      "event_tp": 12,
+      "event_precision": 0.23529411764705882,
+      "event_recall": 0.13333333333333333,
+      "event_f1": 0.1702127659574468
+    }
+  },
+  "by_day": {
+    "20240313": {
+      "chips": 78,
+      "pixels": 20447232,
+      "iou": 0.08524426578521394,
+      "dice": 0.15709691997043004,
+      "precision": 0.6525820067927558,
+      "recall": 0.08929671781851117,
+      "average_precision": 0.16032998862403214,
+      "events": 90,
+      "predicted_events": 51,
+      "event_tp": 12,
+      "event_precision": 0.23529411764705882,
+      "event_recall": 0.13333333333333333,
+      "event_f1": 0.1702127659574468
+    }
+  },
+  "chips": [
+    {
+      "id": "public/0057",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 2730,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 3
+    },
+    {
+      "id": "public/0058",
+      "day": "20240313",
+      "tp": 371,
+      "predicted": 1179,
+      "labeled": 6751,
+      "event_hits": 0,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0059",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 1036,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0060",
+      "day": "20240313",
+      "tp": 2988,
+      "predicted": 3951,
+      "labeled": 7515,
+      "event_hits": 1,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0061",
+      "day": "20240313",
+      "tp": 5353,
+      "predicted": 5364,
+      "labeled": 16039,
+      "event_hits": 1,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0062",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 6583,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0063",
+      "day": "20240313",
+      "tp": 3766,
+      "predicted": 3766,
+      "labeled": 10273,
+      "event_hits": 1,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0064",
+      "day": "20240313",
+      "tp": 848,
+      "predicted": 1345,
+      "labeled": 27108,
+      "event_hits": 0,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0065",
+      "day": "20240313",
+      "tp": 4874,
+      "predicted": 5629,
+      "labeled": 12315,
+      "event_hits": 1,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0066",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 294,
+      "labeled": 10336,
+      "event_hits": 0,
+      "predicted_events": 3,
+      "events": 1
+    },
+    {
+      "id": "public/0067",
+      "day": "20240313",
+      "tp": 96,
+      "predicted": 1491,
+      "labeled": 15537,
+      "event_hits": 0,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0068",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 28010,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0069",
+      "day": "20240313",
+      "tp": 806,
+      "predicted": 901,
+      "labeled": 20087,
+      "event_hits": 0,
+      "predicted_events": 4,
+      "events": 2
+    },
+    {
+      "id": "public/0070",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 7760,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0071",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 8712,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0072",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 5762,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0073",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 18691,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0074",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 27619,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0267",
+      "day": "20240313",
+      "tp": 1735,
+      "predicted": 2288,
+      "labeled": 3421,
+      "event_hits": 1,
+      "predicted_events": 1,
+      "events": 2
+    },
+    {
+      "id": "public/0268",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 8998,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0269",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 62,
+      "labeled": 2445,
+      "event_hits": 0,
+      "predicted_events": 1,
+      "events": 2
+    },
+    {
+      "id": "public/0270",
+      "day": "20240313",
+      "tp": 1094,
+      "predicted": 1969,
+      "labeled": 4223,
+      "event_hits": 0,
+      "predicted_events": 2,
+      "events": 1
+    },
+    {
+      "id": "public/0271",
+      "day": "20240313",
+      "tp": 34,
+      "predicted": 34,
+      "labeled": 10154,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0272",
+      "day": "20240313",
+      "tp": 3072,
+      "predicted": 3713,
+      "labeled": 4735,
+      "event_hits": 1,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0273",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 7924,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0274",
+      "day": "20240313",
+      "tp": 4302,
+      "predicted": 5498,
+      "labeled": 16466,
+      "event_hits": 0,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0275",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 6874,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0276",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 3103,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 2
+    },
+    {
+      "id": "public/0277",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 6818,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0278",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 189,
+      "labeled": 5144,
+      "event_hits": 0,
+      "predicted_events": 1,
+      "events": 2
+    },
+    {
+      "id": "public/0279",
+      "day": "20240313",
+      "tp": 5410,
+      "predicted": 5661,
+      "labeled": 12069,
+      "event_hits": 1,
+      "predicted_events": 2,
+      "events": 1
+    },
+    {
+      "id": "public/0280",
+      "day": "20240313",
+      "tp": 2943,
+      "predicted": 3763,
+      "labeled": 13865,
+      "event_hits": 0,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0281",
+      "day": "20240313",
+      "tp": 437,
+      "predicted": 1196,
+      "labeled": 2065,
+      "event_hits": 1,
+      "predicted_events": 1,
+      "events": 2
+    },
+    {
+      "id": "public/0282",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 5099,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0283",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 1487,
+      "labeled": 1639,
+      "event_hits": 0,
+      "predicted_events": 2,
+      "events": 1
+    },
+    {
+      "id": "public/0284",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 7536,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0285",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 2873,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0286",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 7348,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0287",
+      "day": "20240313",
+      "tp": 43,
+      "predicted": 166,
+      "labeled": 4504,
+      "event_hits": 0,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0288",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 3133,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0289",
+      "day": "20240313",
+      "tp": 6447,
+      "predicted": 6744,
+      "labeled": 26681,
+      "event_hits": 0,
+      "predicted_events": 2,
+      "events": 1
+    },
+    {
+      "id": "public/0290",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 141,
+      "labeled": 20050,
+      "event_hits": 0,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0291",
+      "day": "20240313",
+      "tp": 55,
+      "predicted": 536,
+      "labeled": 1632,
+      "event_hits": 0,
+      "predicted_events": 2,
+      "events": 1
+    },
+    {
+      "id": "public/0292",
+      "day": "20240313",
+      "tp": 32,
+      "predicted": 2126,
+      "labeled": 13719,
+      "event_hits": 0,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0293",
+      "day": "20240313",
+      "tp": 1356,
+      "predicted": 1617,
+      "labeled": 6563,
+      "event_hits": 0,
+      "predicted_events": 2,
+      "events": 1
+    },
+    {
+      "id": "public/0294",
+      "day": "20240313",
+      "tp": 1311,
+      "predicted": 3868,
+      "labeled": 1706,
+      "event_hits": 1,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0295",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 2527,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0296",
+      "day": "20240313",
+      "tp": 540,
+      "predicted": 1771,
+      "labeled": 3216,
+      "event_hits": 0,
+      "predicted_events": 3,
+      "events": 1
+    },
+    {
+      "id": "public/0297",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 1180,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0298",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 18123,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0299",
+      "day": "20240313",
+      "tp": 1459,
+      "predicted": 1729,
+      "labeled": 3877,
+      "event_hits": 1,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0300",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 13995,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0301",
+      "day": "20240313",
+      "tp": 1434,
+      "predicted": 2075,
+      "labeled": 11324,
+      "event_hits": 0,
+      "predicted_events": 1,
+      "events": 2
+    },
+    {
+      "id": "public/0302",
+      "day": "20240313",
+      "tp": 686,
+      "predicted": 1514,
+      "labeled": 12596,
+      "event_hits": 0,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0303",
+      "day": "20240313",
+      "tp": 3350,
+      "predicted": 6852,
+      "labeled": 18167,
+      "event_hits": 0,
+      "predicted_events": 2,
+      "events": 1
+    },
+    {
+      "id": "public/0304",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 1827,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0305",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 4927,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0306",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 10157,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0307",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 458,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0308",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 10863,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0309",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 7262,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0463",
+      "day": "20240313",
+      "tp": 1484,
+      "predicted": 5472,
+      "labeled": 1484,
+      "event_hits": 1,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0464",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 2522,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0465",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 3520,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 3
+    },
+    {
+      "id": "public/0466",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 2113,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0467",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 1904,
+      "labeled": 4592,
+      "event_hits": 0,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0468",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 3486,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0469",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 3139,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0470",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 10250,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0471",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 2501,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0472",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 19519,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0473",
+      "day": "20240313",
+      "tp": 3813,
+      "predicted": 5018,
+      "labeled": 18761,
+      "event_hits": 1,
+      "predicted_events": 2,
+      "events": 2
+    },
+    {
+      "id": "public/0474",
+      "day": "20240313",
+      "tp": 1,
+      "predicted": 326,
+      "labeled": 1365,
+      "event_hits": 0,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0475",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 4600,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0476",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 518,
+      "labeled": 21606,
+      "event_hits": 0,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "public/0477",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 2821,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0478",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 1417,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    },
+    {
+      "id": "public/0479",
+      "day": "20240313",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 5639,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 1
+    }
+  ]
+}

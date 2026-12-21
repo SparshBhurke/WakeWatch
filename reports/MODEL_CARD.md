@@ -1,5 +1,7 @@
 # WakeWatch U-Net v1
 
+This card covers the public demo checkpoint. The [Channel Islands v2 experiment](channel-v2/README.md) evaluates a separate fine-tune and expanded local reference set.
+
 **Status** · Experimental binary segmentation of visible radar wake signatures. The release is suitable for an interactive research demonstration and error analysis. It falls short of the validation targets for surveillance.
 
 [Weights](https://huggingface.co/spaces/SparshBhurke/wakewatch/blob/51c10cb65dabca0e667648dcb060651caa20a273/model.pt) · [Code](../src/model.py) · [Configuration](../configs/experiment.json) · [History](training.json) · [Validation report](REPORT.md)

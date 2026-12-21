@@ -1,0 +1,93 @@
+{
+  "fingerprint": "0754d8148ffcfbf73136a54488567202f87cdcdeb45ca4c4d04ba8094617ca71",
+  "sha256": "fdb17a59a0a36e1fda5571d097611b5de7bdde628e83bd915a21f269863f0957",
+  "split": "val",
+  "epoch": 12,
+  "threshold": 0.1,
+  "candidates": [
+    {
+      "flips": false,
+      "cleanup": false,
+      "merit": 0.3582632917182198,
+      "overall": {
+        "chips": 58,
+        "pixels": 15204352,
+        "iou": 0.2178704811189494,
+        "dice": 0.3577892468807937,
+        "precision": 0.39125479452054795,
+        "recall": 0.3295974889217134,
+        "average_precision": 0.24262608741329392,
+        "events": 15,
+        "predicted_events": 24,
+        "event_tp": 7,
+        "event_precision": 0.2916666666666667,
+        "event_recall": 0.4666666666666667,
+        "event_f1": 0.358974358974359
+      }
+    },
+    {
+      "flips": false,
+      "cleanup": true,
+      "merit": 0.3663074749682914,
+      "overall": {
+        "chips": 58,
+        "pixels": 15204352,
+        "iou": 0.21821984661863816,
+        "dice": 0.3582602060282335,
+        "precision": 0.3926449227518817,
+        "recall": 0.3294128508124077,
+        "average_precision": 0.24268851367636693,
+        "events": 15,
+        "predicted_events": 22,
+        "event_tp": 7,
+        "event_precision": 0.3181818181818182,
+        "event_recall": 0.4666666666666667,
+        "event_f1": 0.3783783783783784
+      }
+    },
+    {
+      "flips": true,
+      "cleanup": false,
+      "merit": 0.3931939284988107,
+      "overall": {
+        "chips": 58,
+        "pixels": 15204352,
+        "iou": 0.22669955380650167,
+        "dice": 0.3696089284503988,
+        "precision": 0.31209858957890857,
+        "recall": 0.4531019202363368,
+        "average_precision": 0.2659216239772924,
+        "events": 15,
+        "predicted_events": 27,
+        "event_tp": 9,
+        "event_precision": 0.3333333333333333,
+        "event_recall": 0.6,
+        "event_f1": 0.42857142857142855
+      }
+    },
+    {
+      "flips": true,
+      "cleanup": true,
+      "merit": 0.39767278254333094,
+      "overall": {
+        "chips": 58,
+        "pixels": 15204352,
+        "iou": 0.22707294278761184,
+        "dice": 0.37010504407628325,
+        "precision": 0.3128067201182904,
+        "recall": 0.4531019202363368,
+        "average_precision": 0.2660035530199206,
+        "events": 15,
+        "predicted_events": 26,
+        "event_tp": 9,
+        "event_precision": 0.34615384615384615,
+        "event_recall": 0.6,
+        "event_f1": 0.43902439024390244
+      }
+    }
+  ],
+  "selected": {
+    "flips": true,
+    "cleanup": true
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "epoch": 12,
+  "input": "chip_percentiles",
+  "threshold": 0.1,
+  "flips": false,
+  "cleanup": false,
+  "overall": {
+    "chips": 3,
+    "pixels": 751235,
+    "iou": 0.03923205342237062,
+    "dice": 0.07550200803212852,
+    "precision": 0.2558983666061706,
+    "recall": 0.04428391959798995,
+    "average_precision": 0.2614261878756818,
+    "events": 1,
+    "predicted_events": 2,
+    "event_tp": 0,
+    "event_precision": 0.0,
+    "event_recall": 0.0,
+    "event_f1": 0.0
+  },
+  "passed": {
+    "dice": false,
+    "event_precision": false
+  },
+  "days": 1,
+  "bootstrap95": {
+    "draws": 2000,
+    "dice": {
+      "defined": 2000,
+      "bounds": [
+        0.0755,
+        0.0755
+      ]
+    },
+    "event_precision": {
+      "defined": 2000,
+      "bounds": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "negative_area_km2": 52.4288,
+  "false_events": 1,
+  "false_events_per_100_km2": 1.9073486328125,
+  "by_year": {
+    "2024": {
+      "chips": 3,
+      "pixels": 751235,
+      "iou": 0.03923205342237062,
+      "dice": 0.07550200803212852,
+      "precision": 0.2558983666061706,
+      "recall": 0.04428391959798995,
+      "average_precision": 0.2614261878756818,
+      "events": 1,
+      "predicted_events": 2,
+      "event_tp": 0,
+      "event_precision": 0.0,
+      "event_recall": 0.0,
+      "event_f1": 0.0
+    }
+  },
+  "by_orbit": {
+    "ascending": {
+      "chips": 3,
+      "pixels": 751235,
+      "iou": 0.03923205342237062,
+      "dice": 0.07550200803212852,
+      "precision": 0.2558983666061706,
+      "recall": 0.04428391959798995,
+      "average_precision": 0.2614261878756818,
+      "events": 1,
+      "predicted_events": 2,
+      "event_tp": 0,
+      "event_precision": 0.0,
+      "event_recall": 0.0,
+      "event_f1": 0.0
+    }
+  },
+  "by_day": {
+    "2024-12-21": {
+      "chips": 3,
+      "pixels": 751235,
+      "iou": 0.03923205342237062,
+      "dice": 0.07550200803212852,
+      "precision": 0.2558983666061706,
+      "recall": 0.04428391959798995,
+      "average_precision": 0.2614261878756818,
+      "events": 1,
+      "predicted_events": 2,
+      "event_tp": 0,
+      "event_precision": 0.0,
+      "event_recall": 0.0,
+      "event_f1": 0.0
+    }
+  },
+  "chips": [
+    {
+      "id": "local/20241221T01_0_0_384",
+      "day": "2024-12-21",
+      "tp": 141,
+      "predicted": 141,
+      "labeled": 3184,
+      "event_hits": 0,
+      "predicted_events": 1,
+      "events": 1
+    },
+    {
+      "id": "local/20241221T01_1_0_0",
+      "day": "2024-12-21",
+      "tp": 0,
+      "predicted": 0,
+      "labeled": 0,
+      "event_hits": 0,
+      "predicted_events": 0,
+      "events": 0
+    },
+    {
+      "id": "local/20241221T01_2_0_0",
+      "day": "2024-12-21",
+      "tp": 0,
+      "predicted": 410,
+      "labeled": 0,
+      "event_hits": 0,
+      "predicted_events": 1,
+      "events": 0
+    }
+  ]
+}

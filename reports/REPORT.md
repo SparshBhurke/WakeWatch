@@ -1,5 +1,7 @@
 # WakeWatch technical report
 
+This report describes the original release. See the [2022–2024 follow-up](channel-v2/README.md) for a larger local benchmark and paired evaluation of the fine-tuned checkpoint.
+
 **Channel Islands National Marine Sanctuary and Santa Barbara Channel · 2024 archived observations**
 
 The web pipeline completed a live segmentation request on historical radar data and returned a plausible AIS association. The detector missed both accuracy targets. The local labels are too sparse for a defensible estimate of false dark-vessel alerts. The published catalog therefore leaves the dark-candidate gate closed. Six wake hypotheses remain available for visual review, including several weak or ambiguous cases.
