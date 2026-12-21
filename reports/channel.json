@@ -76,5 +76,11 @@
       "event_recall": 0.0,
       "event_f1": 0.0
     }
+  },
+  "reviewed_negatives": {
+    "chips": 2,
+    "valid_km2": 52.4288,
+    "false_events": 9,
+    "false_events_per_100_km2": 17.1661376953125
   }
 }

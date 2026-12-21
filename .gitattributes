@@ -1,0 +1,5 @@
+reports/*.json text eol=lf
+reports/*.geojson text eol=lf
+*.mp4 binary
+*.png binary
+*.db binary

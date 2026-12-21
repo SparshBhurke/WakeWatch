@@ -1,0 +1,63 @@
+{
+  "features": [
+    {
+      "tile": "20240718T01_1",
+      "inside": true,
+      "status": "ambiguous",
+      "score": 0.449,
+      "length_m": 685,
+      "speed_kn": null
+    },
+    {
+      "tile": "20240811T14_0",
+      "inside": false,
+      "status": "matched",
+      "score": 0.864,
+      "length_m": 3977,
+      "speed_kn": null,
+      "distance_m": 201,
+      "heading_error_deg": 25.6,
+      "removed_track_status": "insufficient_data",
+      "reassigned": false
+    },
+    {
+      "tile": "20240904T14_0",
+      "inside": false,
+      "status": "ambiguous",
+      "score": 0.854,
+      "length_m": 3772,
+      "speed_kn": null
+    },
+    {
+      "tile": "20240904T14_0",
+      "inside": false,
+      "status": "ambiguous",
+      "score": 0.408,
+      "length_m": 300,
+      "speed_kn": null
+    },
+    {
+      "tile": "20240904T14_2",
+      "inside": false,
+      "status": "insufficient_data",
+      "score": 0.689,
+      "length_m": 2518,
+      "speed_kn": null
+    },
+    {
+      "tile": "20241221T01_0",
+      "inside": true,
+      "status": "matched",
+      "score": 0.465,
+      "length_m": 363,
+      "speed_kn": null,
+      "distance_m": 122,
+      "heading_error_deg": 10.5,
+      "removed_track_status": "insufficient_data",
+      "reassigned": false
+    }
+  ],
+  "scenes": 10,
+  "days": 8,
+  "with_ais": 17
+}

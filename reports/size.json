@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "macro_f1": {
+    "baseline": 0.2502768549280177,
+    "wake": 0.36818359413334906,
+    "wake_and_hull": 0.6398022891302763
+  },
+  "n": 376,
+  "distinct_mmsi": 332,
+  "features": [
+    "wake_length_m",
+    "width_m"
+  ],
+  "extra_feature": "hull_extent_m",
+  "deployed": false,
+  "scope": "UEIKAP annotated geometry only"
+}

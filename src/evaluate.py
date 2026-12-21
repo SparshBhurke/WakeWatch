@@ -98,6 +98,7 @@ def evaluate(weights, output, local=False):
         if r["split"] == "test" and r["key"].startswith("local/" if local else "public/")
     ]
     stats = defaultdict(Stats)
+    negative_pixels = negative_chips = false_events = 0
     for r in rows:
         with np.load(TRAIN / (r["key"] + ".npz")) as d:
             m = d["mask"]
@@ -117,9 +118,23 @@ def evaluate(weights, output, local=False):
                 stats[name].add(pred, m, threshold)
             stats["replace_lee_with_unfiltered"].add(raw, m, threshold)
             stats["hough"].add(baseline(a[0]), m, 0.5)
+            if local and not np.any(m == 1) and np.any(m != 255):
+                negative_chips += 1
+                negative_pixels += int(np.count_nonzero(m != 255))
+                false_events += events((pred >= threshold) & (m != 255), m == 1)[1]
     values = {k: v.compute() for k, v in stats.items()}
     print(values.get("network"), flush=True)
-    dump(output, dict(threshold=threshold, metrics=values))
+    report = dict(threshold=threshold, metrics=values)
+    if negative_chips:
+        # This is per exposure for local, 10 m chips, before tile stitching or line checks.
+        area = negative_pixels * 0.0001
+        report["reviewed_negatives"] = dict(
+            chips=negative_chips,
+            valid_km2=area,
+            false_events=false_events,
+            false_events_per_100_km2=100 * false_events / area,
+        )
+    dump(output, report)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,24 @@
+[
+  {
+    "tile": "20240811T14_0",
+    "split": "train",
+    "manual_span_m": 4451,
+    "manual_axis_deg": 112.0,
+    "overlap_fraction": 0.26117738050843803,
+    "model_length_m": 3977,
+    "model_axis_deg": 132.2,
+    "axis_difference_deg": 20.2,
+    "length_difference_m": -474
+  },
+  {
+    "tile": "20241221T01_0",
+    "split": "test",
+    "manual_span_m": 1830,
+    "manual_axis_deg": 106.8,
+    "overlap_fraction": 0.12962543488358166,
+    "model_length_m": 363,
+    "model_axis_deg": 92.7,
+    "axis_difference_deg": 14.1,
+    "length_difference_m": -1467
+  }
+]
