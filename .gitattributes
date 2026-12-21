@@ -1,5 +1,9 @@
 reports/*.json text eol=lf
 reports/*.geojson text eol=lf
+reports/channel-v2/*.json text eol=lf
+data/manifest-202[23].json text eol=lf
+data/annotations/channel-v2*.json text eol=lf
+data/annotations/channel-v2.xml text eol=lf
 *.mp4 binary
 *.png binary
 *.db binary
