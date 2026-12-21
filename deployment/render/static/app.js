@@ -9,211 +9,610 @@ const icons={
  layers:'m2 7 10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5',
  scan:'M3 8V4h5 M16 4h5v4 M21 16v4h-5M8 20H3v-4 M2 12h20',
  focus:'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M12 1v5M12 18v5M1 12h5M18 12h5M12 12h.1',
- fit:'M4 9V4h5 M15 4h5v5 M20 15v5h-5M9 20H4v-5'
+ fit:'M4 9V4h5 M15 4h5v5 M20 15v5h-5M9 20H4v-5',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3c-1 .4-1 1.1-1 2M12 17h.1',
+ right:'m9 6 6 6-6 6', left:'m15 6-6 6 6 6', x:'m6 6 12 12M6 18 18 6',
+ image:'M3 4h18v16H3z M3 16l5-5 5 5 4-4 4 4 M16 8a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
+ vessel:'m12 2 8 19-8-4-8 4z',wave:'M2 7q2.5-3 5 0t5 0 5 0 5 0M2 12q2.5-3 5 0t5 0 5 0 5 0M2 17q2.5-3 5 0t5 0 5 0 5 0',
+ boundary:'M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4M4 11v2m16-2v2M11 4h2m-2 16h2',
+ compare:'M10 4H4v16h6M14 4h6v16h-6M12 2v20M5 10l4-4M5 16l4-4M7 20l2-2',
+ slide:'m8 7-5 5 5 5m8-10 5 5-5 5', plus:'M5 12h14M12 5v14',minus:'M5 12h14',
+ expand:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',shrink:'M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6',
+ map:'M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3z M8 2v17M16 5v17',
+ search:'M17 10a7 7 0 1 0-14 0 7 7 0 0 0 14 0m-2 5 6 6',
+ copy:'M9 8h12v13H9zM5 16H3V3h12v2',check:'m4 12 5 5L20 6',
+ history:'M3 12a9 9 0 1 1 3 6.7M2 6v6h6M12 7v5l3 2',
+ radio:'M12 10a2 2 0 1 1 0 4 2 2 0 1 1 0-4M8 8a5.7 5.7 0 0 0 0 8m8-8a5.7 5.7 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14',
+ length:'m3 15 12-12 6 6L9 21zM12 6l2 2M9 9l3 3M6 12l2 2',
+ compass:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M16 8l-2 6-6 2 2-6z',
+ link:'M9 8l3-3a5 5 0 0 1 7 7l-3 3M15 16l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8',
+ arrow:'M5 12h14m-6-6 6 6-6 6'
 };
-for(const i of document.querySelectorAll('[data-icon]'))i.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[i.dataset.icon]+'"/></svg>';
-const statusMap={
- matched:['Matched','#5ee6ad'],ambiguous:['Ambiguous','#ffbd62'],
- insufficient_data:['Limited data','#99acc0'],potential_dark_vessel:['Review candidate','#ff7180']
+const all = selector => [...document.querySelectorAll(selector)];
+function make(tag, text = '', css = '') {
+  const el = document.createElement(tag);
+  el.className = css;
+  el.textContent = text;
+  return el;
+}
+function drawIcon(target, name) {
+  target.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icons[name] + '"/></svg>';
+}
+function icon(name) {
+  const node = make('i');
+  drawIcon(node, name);
+  return node;
+}
+for (const el of all('[data-icon]')) drawIcon(el, el.dataset.icon);
+const statusMap = {
+  matched:['Matched','#62e6ae'], ambiguous:['Ambiguous','#ffbc63'],
+  insufficient_data:['Limited data','#afc1d2'], potential_dark_vessel:['Candidate','#ff7788']
 };
-const map=L.map('map',{zoomControl:false,zoomSnap:.1,zoomDelta:.5,maxZoom:17,minZoom:10,
- maxBounds:[[33.72,-120.37],[34.52,-118.98]],attributionControl:false});
-L.control.zoom({position:'topright'}).addTo(map);
-L.control.scale({position:'bottomright',imperial:false}).addTo(map);
-L.control.attribution({prefix:false}).addAttribution('Copernicus Sentinel data 2024 · NOAA · GSHHG · Leaflet').addTo(map);
-const wakes=L.layerGroup().addTo(map),ships=L.layerGroup().addTo(map);
-const bounds=b=>[[b[1],b[0]],[b[3],b[2]]];
-const ll=p=>[p[1],p[0]];
-const count=n=>String(n).padStart(2,'0');
-const date=t=>new Date(t.utc).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
-const coord=p=>p[1].toFixed(4)+'° N  '+Math.abs(p[0]).toFixed(4)+'° W';
-const format=(v,u='')=>v==null?'Unavailable':v+u;
-let tiles,tile,result,sar,zone,active=-1,runID=0,loading=false;
-const inferLabel=$('infer').innerHTML;
-function make(tag,text,css=''){
- const e=document.createElement(tag);e.className=css;e.textContent=text;return e;
+const count = n => String(n).padStart(2,'0');
+const date = t => new Date(t.utc).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
+const coord = p => p[1].toFixed(4)+'° N  '+Math.abs(p[0]).toFixed(4)+'° W';
+const format = (v,u='') => v == null ? 'Unavailable' : v + u;
+const cap = v => v ? v[0].toUpperCase() + v.slice(1) : 'Unknown';
+const percent = p => Math.round(p.wake_confidence * 100) + '%';
+const ll = p => [p[1],p[0]];
+const bounds = b => [[b[1],b[0]],[b[3],b[2]]];
+const mobile = matchMedia('(max-width: 1040px)');
+const map = L.map('map',{zoomControl:false,zoomSnap:.1,zoomDelta:.5,maxZoom:17,minZoom:9,
+  maxBounds:[[33.72,-120.37],[34.52,-118.98]],attributionControl:false,zoomAnimation:false});
+L.control.scale({position:'bottomright',imperial:false,maxWidth:92}).addTo(map);
+L.control.attribution({prefix:false}).addAttribution('Copernicus Sentinel 2024 · NOAA · GSHHG · Leaflet').addTo(map);
+const wakes = L.layerGroup(), ships = L.layerGroup();
+let tiles = [], tile, result, sar, zone, active = -1, runID = 0, loading = false, view = 'analysis';
+const viewport = document.querySelector('.viewport');
+
+function pairs(el, rows) {
+  el.replaceChildren();
+  for (const [key,value] of rows) el.append(make('dt',key),make('dd',value));
 }
-function pairs(el,rows){
- el.replaceChildren();
- for(const [k,v] of rows)el.append(make('dt',k),make('dd',v));
-}
-async function get(path,opt){
- const r=await fetch(path,opt);
- if(!r.ok){
-  const msg=await r.json().catch(()=>({}));
-  throw new Error(typeof msg.detail==='string'?msg.detail:'Service unavailable. Please retry.');
- }
- return r.json();
-}
-function notify(text='',error=false){
- $('job').hidden=!text;$('job').textContent=text;$('job').classList.toggle('error',error);
-}
-function fit(){
- if(tile)map.fitBounds(bounds(tile.bounds),{paddingTopLeft:[32,64],paddingBottomRight:[32,100],animate:false});
-}
-function layers(){
- for(const [name,layer] of Object.entries({SAR:sar,Wake:wakes,AIS:ships,Zone:zone})){
-  if(layer)$('show'+name).checked?layer.addTo(map):layer.removeFrom(map);
- }
- $('legend').hidden=!$('showZone').checked;
-}
-function renderBoats(tracks){
- ships.clearLayers();
- for(const a of tracks){
-  const marker=L.marker(ll(a.pos),{icon:L.divIcon({className:'boat',html:'<div class="vessel" style="transform:rotate('+(Number(a.course)||0)+'deg)"></div>',iconSize:[16,20]}),title:'AIS '+a.mmsi});
-  const body=make('div','AIS · '+a.mmsi);
-  body.append(make('p',format(a.speed,' kn')+' · '+format(a.course==null?null:Math.round(a.course),'°')+' · '+format(a.length,' m')));
-  marker.bindPopup(body).addTo(ships);
- }
-}
-function detail(){
- const el=$('detail');el.replaceChildren();
- if(active<0){
-  el.append(make('span','Scene evidence','sectiontitle'),make('p',result?'No wake passed the model and geometry checks. Vessels can still be present.':'Run inference on this tile or inspect its saved result.'));
-  if(result)el.append(make('p',result.ais.length+' AIS positions in view.'));
-  return;
- }
- const p=result.features[active].properties;
- const [label,color]=statusMap[p.classification];
- el.append(make('span','Wake '+count(active+1)+'  /  Measurements','sectiontitle'));
- const rows=make('dl','');
- pairs(rows,[['Model score',Math.round(p.wake_confidence*100)+'%'],['Visible length',p.wake_length_m.toLocaleString('en-US')+' m'],
-   [p.heading_deg==null?'Axis (undirected)':'Heading',format(p.heading_deg??p.axis_deg,'°')],['Est. speed',format(p.speed_estimate_kn,' kn')],['Est. size',format(p.size_class)],['Sanctuary',p.boundary_uncertain?'Near boundary':p.inside_sanctuary?'Inside':'Outside']]);
- el.append(rows);
- const box=make('div','','aisbox');box.style.setProperty('--status',color);
- box.append(make('strong','AIS · '+label),make('p',p.reason));
- if(p.ais_match)box.append(make('div',p.ais_match.mmsi+'  /  '+p.ais_distance_m+' m offset','data'));
- el.append(box);
- const info=make('dl','');
- const items=p.ais_match?[['Reported speed',format(p.ais_match.speed,' kn')],['Reported length',format(p.ais_match.length,' m')]]:[['Continuous tracks',p.nearby_tracks],['Historical days',p.history_days]];
- pairs(info,[...items,['AIS coverage',p.ais_coverage]]);
- el.append(info,make('p',coord(p.origin),'data'));
- const zoom=make('button','Inspect origin ↗','textbtn');
- zoom.onclick=()=>map.setView(ll(p.origin),15);
- el.append(zoom);
-}
-function select(idx,pan=false){
- active=idx;wakes.clearLayers();
- [...$('results').children].forEach((e,i)=>{e.classList.toggle('active',i===active);e.setAttribute('aria-pressed',i===active)});
- for(const [i,f] of (result?.features||[]).entries()){
-  const p=f.properties, color=statusMap[p.classification][1];
-  const poly=L.geoJSON(f,{style:{color:'#57fff6',weight:i===idx?2.6:1.6,fillOpacity:i===idx?.34:.16,dashArray:i===idx?null:'5 3'}});
-  poly.on('click',()=>select(i)).addTo(wakes);
-  L.circleMarker(ll(p.origin),{radius:4,color:'#08232e',weight:1.5,fill:true,fillColor:color,fillOpacity:1}).addTo(wakes);
-  const marker=L.marker(ll(p.origin),{title:'Wake '+count(i+1),zIndexOffset:i===idx?1200:500,icon:L.divIcon({className:'',iconSize:[28,28],iconAnchor:[-9,-9],
-    html:'<div class="beacon '+(i===idx?'selected':'')+'" style="--dot:'+color+'">'+count(i+1)+'</div>'})});
-  marker.on('click',()=>select(i)).addTo(wakes);
-  if(p.ais_match&&$('showAIS').checked)L.polyline([ll(p.origin),ll(p.ais_match.pos)],{weight:2,color,dashArray:'2 4'}).addTo(wakes);
-  if(i===idx&&pan)map.panInside(ll(p.origin),{padding:[100,120]});
- }
- detail();
-}
-function show(data){
- result=data;
- const features=data?.features||[];
- $('export').disabled=!data;
- $('mode').textContent=data?.mode==='saved'?'Saved run':data?'Live run':'No run';
- $('count').textContent=count(features.length);
- $('results').replaceChildren();
- if(!features.length)$('results').append(make('div',data?'No wakes detected':'Awaiting inference','empty'));
- features.forEach(({properties:p},i)=>{
-  const [status,color]=statusMap[p.classification];
-  const b=make('button','','result'),line=make('div','','line');
-  b.style.setProperty('--status',color);
-  line.append(make('b','','dot'),make('strong','Wake '+count(i+1)),make('span',status,'status'));
-  b.append(line,make('small',(p.wake_length_m/1000).toFixed(2)+' km  ·  '+Math.round(p.wake_confidence*100)+'% score'));
-  b.onclick=()=>select(i,true);
-  $('results').append(b);
- });
- if(data)renderBoats(data.ais);
- select(features.length?0:-1);
- $('stats').replaceChildren();
- for(const [k,label] of [['all','Wakes'],['matched','Matched'],['ambiguous','Ambiguous'],['potential_dark_vessel','Candidates'],['insufficient_data','Limited']]){
-  const stat=make('div','');
-  const value=make('strong',data?count(features.filter(f=>k==='all'||f.properties.classification===k).length):'–');
-  value.style.color=statusMap[k]?.[1]||'white';stat.append(value,make('label',label));$('stats').append(stat);
- }
-}
-function setLoading(value){
- loading=value;$('infer').disabled=value;$('choose').disabled=value;
- $('infer').innerHTML=value?'Analyzing…':inferLabel;
- $('saved').disabled=value||!tile.saved;
-}
-async function saved(){
- const key=++runID;
- try{
-  const r=await get('/api/tiles/'+tile.id+'/saved');
-  if(key===runID){show(r);notify();$('saved').hidden=true}
- }catch(e){if(key===runID)notify(e.message,true)}
-}
-async function change(next,initial=false){
- if(loading)return;
- const key=++runID;
- tile=next;notify();ships.clearLayers();show(null);
- $('thumb').src=tile.preview;$('date').textContent=date(tile);
- $('tilenum').textContent='TILE '+count(tiles.indexOf(tile)+1);
- $('coords').textContent=coord(tile.center);
- pairs($('metadata'),[['Satellite','Sentinel-1A'],['Acquired',tile.utc.slice(11,19)+' UTC'],['Orbit',tile.orbit[0].toUpperCase()+tile.orbit.slice(1)],['Incidence',format(tile.incidence_deg,'°')],['Pixel spacing','10 m']]);
- sar?.remove();sar=L.imageOverlay(tile.preview,bounds(tile.bounds),{opacity:.94,zIndex:4});
- setLoading(false);$('saved').hidden=!tile.saved;
- fit();layers();
- if(initial&&tile.saved)return saved();
- try{
-  const data=await get('/api/tiles/'+tile.id+'/ais');
-  if(key===runID)renderBoats(data.ais);
- }catch(e){notify(e.message,true)}
-}
-async function run(){
- const key=++runID,start=Date.now();
- setLoading(true);$('saved').hidden=false;
- let phase='Connecting to inference service';
- const tick=()=>notify(phase+' · '+Math.floor((Date.now()-start)/1000)+' s');
- const timer=setInterval(tick,1000);tick();
- try{
-  const job=await get('/api/infer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tile_id:tile.id})});
-  while(key===runID){
-   if(Date.now()-start>185000)throw Error('Run timed out. Retry or open the saved result.');
-   await new Promise(r=>setTimeout(r,2000));
-   const data=await get('/api/jobs/'+job.job_id);
-   if(data.stage==='completed'){show(data.result);notify();return}
-   if(data.stage==='failed')throw Error(data.error);
-   phase=({connecting:'Connecting to inference service',queued:'GPU queue / analyzing radar',analyzing:'Analyzing satellite imagery',matching:'Cross-checking AIS tracks'})[data.stage]||phase;tick();
+async function get(path, options) {
+  const response = await fetch(path, options);
+  if (!response.ok) {
+    const msg = await response.json().catch(() => ({}));
+    throw Error(typeof msg.detail === 'string' ? msg.detail : 'Service unavailable. Please retry.');
   }
- }catch(e){notify(e.message,true)}
- finally{clearInterval(timer);setLoading(false)}
+  return response.json();
 }
-$('infer').onclick=run;$('saved').onclick=saved;$('fit').onclick=fit;
-$('help').onclick=()=>$('methods').showModal();
-for(const btn of document.querySelectorAll('[data-close]'))btn.onclick=()=>btn.closest('dialog').close();
-$('choose').onclick=()=>{
- $('catalog').replaceChildren();
- for(const [i,t] of tiles.entries()){
-  const b=make('button','',t===tile?'current':''),img=make('img','');
-  img.src=t.preview;img.alt='';img.loading='lazy';
-  const label=make('div',date(t));
-  label.append(make('small',t.utc.slice(11,16)+' UTC · Tile '+count(i+1)));
-  if(t.saved_count)label.append(make('small',t.saved_count+' saved '+(t.saved_count===1?'wake':'wakes'),'accent'));
-  b.append(img,label);b.onclick=()=>{$('picker').close();change(t)};
-  $('catalog').append(b);
- }
- $('picker').showModal();
+function notify(text = '', error = false) {
+  $('job').hidden = !text;
+  $('job').firstElementChild.textContent = text;
+  $('job').classList.toggle('error',error);
+  $('dismiss').hidden = !error;
+}
+$('dismiss').onclick = () => notify();
+
+// Use the same controls in the desktop panels and mobile dialogs.
+let drawerHome;
+function panelState(id) {
+  all('[data-panel]').forEach(b => b.setAttribute('aria-pressed', b.dataset.panel === id));
+}
+function closePanel() {
+  const content = $('sheetContent').firstElementChild;
+  if (content) drawerHome.replaceWith(content);
+  if ($('sheet').open) $('sheet').close();
+  panelState('map');
+}
+function openPanel(id, peek = false) {
+  if (!mobile.matches || id === 'map') return closePanel();
+  const panel = $(id);
+  if (panel.parentElement !== $('sheetContent')) {
+    closePanel();
+    drawerHome = document.createComment(id);
+    panel.replaceWith(drawerHome);
+    $('sheetContent').append(panel);
+    $('sheet').setAttribute('aria-label',panel.querySelector('h2').textContent);
+    setPeek(peek);
+    $('sheet').showModal();
+    panelState(id);
+  }
+  $('sheetContent').scrollTop = 0;
+}
+all('[data-panel]').forEach(b => b.onclick = () => openPanel(b.dataset.panel));
+$('sheet').addEventListener('close', () => {
+  if (!$('sheet').open) closePanel();
+});
+mobile.addEventListener('change', closePanel);
+let dragStart;
+const grip = document.querySelector('.handle');
+function setPeek(on) {
+  $('sheet').classList.toggle('peek',on);
+  $('sizePanel').hidden = !on && $('sheetContent').firstElementChild !== $('detections');
+  $('sizePanel').setAttribute('aria-label',on ? 'Expand evidence' : 'Collapse evidence');
+  $('sizePanel').setAttribute('aria-expanded',!on);
+}
+$('sizePanel').onclick = () => setPeek(!$('sheet').classList.contains('peek'));
+grip.onpointerdown = e => {
+  if (e.target.closest('button')) return;
+  dragStart = e.clientY;
+  grip.setPointerCapture(e.pointerId);
 };
-$('export').onclick=()=>{
- if(!result)return;
- const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/geo+json'}));
- a.download='wakewatch-'+tile.id+'-'+result.mode+'.geojson';a.click();
- setTimeout(()=>URL.revokeObjectURL(a.href),500);
+grip.onpointermove = e => {
+  if (dragStart != null) $('sheet').style.translate = '0 ' + Math.max(0,e.clientY-dragStart) + 'px';
 };
-for(const toggle of document.querySelectorAll('.layers input'))toggle.onchange=()=>{layers();select(active)};
-map.on('mousemove',e=>$('coords').textContent=coord([e.latlng.lng,e.latlng.lat]));
-map.on('mouseout',()=>{if(tile)$('coords').textContent=coord(tile.center)});
-window.addEventListener('resize',()=>{map.invalidateSize();fit()});
-(async()=>{
- const [data,boundary,chart]=await Promise.all([get('/api/tiles'),get('/api/sanctuary'),get('/preview/chart.json')]);
- tiles=data;
- L.imageOverlay('/preview/chart.webp',bounds(chart),{zIndex:1}).addTo(map);
- zone=L.geoJSON(boundary,{style:{color:'#b5a6ff',weight:2,dashArray:'8 6',fillOpacity:.055},interactive:false});
- const requested=new URLSearchParams(location.search).get('tile');
- await change(tiles.find(t=>t.id===requested)||tiles.find(t=>t.id==='20240811T14_0')||tiles[0],true);
-})().catch(e=>{$('api').textContent='Connection lost';notify(e.message,true)});
+grip.onpointerup = grip.onpointercancel = e => {
+  if (dragStart == null) return;
+  const shift = e.clientY - dragStart;
+  if (shift > 55) closePanel();
+  if (shift < -38) setPeek(false);
+  dragStart = null;
+  $('sheet').style.translate = '';
+};
+for (const btn of all('[data-close]')) btn.onclick = () => btn.closest('dialog').close();
+for (const dialog of all('dialog')) dialog.addEventListener('click', e => {
+  if (e.target !== dialog) return;
+  const r = dialog.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+});
+$('help').onclick = () => $('methods').showModal();
+
+// Keep the base raster in the tile pane. Clip only vector and marker panes
+// so panning, zooming and dragging the comparison never resample the image.
+function clipLayers() {
+  if (!tile) return;
+  const split = Number($('split').value);
+  $('divider').style.setProperty('--split',split+'%');
+  $('split').setAttribute('aria-valuetext',split+'% radar, '+(100-split)+'% analysis');
+  const x = map.containerPointToLayerPoint([map.getSize().x * split/100,0]).x;
+  const clip = view === 'compare' ? 'polygon('+x+'px -100000px,100000px -100000px,100000px 100000px,'+x+'px 100000px)' : '';
+  for (const pane of ['overlayPane','markerPane','tooltipPane']) map.getPane(pane).style.clipPath = clip;
+}
+function layers() {
+  if (!tile) return;
+  const radarOnly = view === 'radar';
+  for (const [name,layer] of Object.entries({SAR:sar,Wake:wakes,AIS:ships,Zone:zone})) {
+    const visible = radarOnly ? name === 'SAR' : $('show'+name).checked;
+    if (layer) visible ? layer.addTo(map) : layer.removeFrom(map);
+  }
+  const value = Number($('opacity').value);
+  sar.setOpacity(radarOnly ? 1 : value/100);
+  $('opacity').disabled = !$('showSAR').checked;
+  $('opacity').style.setProperty('--value',value+'%');
+  $('opacityLabel').textContent = value+'%';
+  clipLayers();
+}
+function setView(next) {
+  view = next;
+  map.closePopup();
+  all('[data-view]').forEach(btn => btn.setAttribute('aria-pressed',btn.dataset.view === view));
+  $('divider').hidden = view !== 'compare';
+  viewport.dataset.view = view;
+  if (view === 'compare') {
+    $('showSAR').checked = true;
+    $('opacity').value = 100;
+    if (!['showWake','showAIS','showZone'].some(id => $(id).checked)) $('showWake').checked = true;
+  }
+  layers();
+}
+all('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+$('split').oninput = clipLayers;
+const rail = document.querySelector('.rail');
+function dragSplit(e) {
+  const rect = viewport.getBoundingClientRect();
+  $('split').value = Math.round(100 * (e.clientX-rect.left) / rect.width);
+  clipLayers();
+}
+rail.onpointerdown = e => {rail.setPointerCapture(e.pointerId);dragSplit(e)};
+rail.onpointermove = e => {if (rail.hasPointerCapture(e.pointerId)) dragSplit(e)};
+$('reset').onclick = () => {
+  all('#layers input[type=checkbox]').forEach(input => input.checked = true);
+  $('opacity').value = 100;
+  $('split').value = 40;
+  setView('analysis');
+  select(active);
+};
+for (const input of all('#layers input')) input.oninput = () => {
+  if (view === 'radar' || (view === 'compare' && ['showSAR','opacity'].includes(input.id))) setView('analysis');
+  else layers();
+  if (input.id === 'showAIS') select(active);
+};
+let fitted = true;
+function fit() {
+  if (!tile) return;
+  const size = map.getSize();
+  const vertical = size.y < 420 ? 16 : size.y < 560 ? 44 : 63;
+  const side = size.x < 580 ? 8 : 28;
+  map.fitBounds(bounds(tile.bounds),{paddingTopLeft:[side,vertical+5],paddingBottomRight:[side,vertical],animate:false});
+  fitted = true;
+}
+map.on('dragstart zoomstart',() => fitted = false);
+map.on('move',clipLayers);
+map.on('moveend', () => {
+  const c = map.getCenter();
+  $('coords').textContent = coord([c.lng,c.lat]);
+  $('plus').disabled = map.getZoom() >= map.getMaxZoom();
+  $('minus').disabled = map.getZoom() <= map.getMinZoom();
+});
+new ResizeObserver(() => {
+  const shouldFit = fitted;
+  map.invalidateSize({animate:false});
+  if (shouldFit) fit();
+  clipLayers();
+}).observe(viewport);
+$('fit').onclick = fit;
+$('plus').onclick = () => map.zoomIn(.5);
+$('minus').onclick = () => map.zoomOut(.5);
+function expand(enabled) {
+  document.body.classList.toggle('expanded',enabled);
+  for (const outside of all('header,main>aside,.mobile-bar,.mobile-nav')) outside.inert = enabled;
+  $('expand').setAttribute('aria-pressed',enabled);
+  $('expand').title = enabled ? 'Exit expanded map' : 'Expand map';
+  $('expand').setAttribute('aria-label',$('expand').title);
+  drawIcon($('expand').firstElementChild,enabled?'shrink':'expand');
+}
+$('expand').onclick = () => expand(!document.body.classList.contains('expanded'));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !document.querySelector('dialog[open]')) expand(false);
+});
+$('position').onclick = async () => {
+  const center = map.getCenter();
+  const value = center.lat.toFixed(6)+', '+center.lng.toFixed(6);
+  try {
+    await navigator.clipboard.writeText(value);
+    drawIcon($('position').lastElementChild,'check');
+    setTimeout(() => drawIcon($('position').lastElementChild,'copy'),1600);
+  } catch {
+    window.prompt('Copy map center coordinates',value);
+  }
+};
+
+// Group overlapping AIS symbols in screen space without changing the association data.
+let positions = [];
+function renderBoats(tracks) {
+  positions = tracks;
+  ships.clearLayers();
+  const clusters = [];
+  for (const a of tracks) {
+    const xy = map.latLngToLayerPoint(ll(a.pos));
+    const group = clusters.find(c => c.xy.distanceTo(xy) < 33);
+    if (group) group.tracks.push(a);
+    else clusters.push({xy,tracks:[a]});
+  }
+  for (const group of clusters) {
+    if (group.tracks.length > 1) {
+      const total = group.tracks.length;
+      const extent = L.latLngBounds(group.tracks.map(t => ll(t.pos)));
+      const cluster = L.marker(extent.getCenter(),{title:total+' AIS vessels',
+        icon:L.divIcon({className:'cluster',html:String(total),iconSize:[33,33]})});
+      if (map.getZoom() < map.getMaxZoom()) {
+        cluster.on('click', () => map.setView(extent.getCenter(),Math.min(map.getZoom()+2,map.getMaxZoom())));
+      } else {
+        const list = make('div',total+' AIS vessels','popup group');
+        for (const t of group.tracks) list.append(make('p',t.mmsi+' · '+format(t.speed,' kn')+' · '+format(t.length,' m')));
+        cluster.bindPopup(list,{minWidth:205});
+      }
+      cluster.addTo(ships);
+      continue;
+    }
+    const a = group.tracks[0];
+    const symbol = make('div','','vessel');
+    if (a.course == null) symbol.classList.add('unknown');
+    else symbol.style.transform = 'rotate('+Number(a.course)+'deg)';
+    const marker = L.marker(ll(a.pos),{icon:L.divIcon({className:'boat',html:symbol,iconSize:[32,32]}),
+      title:'AIS '+a.mmsi, alt:'AIS vessel '+a.mmsi});
+    const body = make('div','AIS · '+a.mmsi,'popup');
+    const rows = make('dl');
+    pairs(rows,[['Speed',format(a.speed,' kn')],['Course',format(a.course==null?null:Math.round(a.course),'°')],['Length',format(a.length,' m')]]);
+    body.append(rows);
+    marker.bindPopup(body,{minWidth:165,autoPanPadding:[48,68]}).addTo(ships);
+  }
+}
+map.on('zoomend', () => {
+  if (positions.length > 1) renderBoats(positions);
+});
+function inspect(p) {
+  closePanel();
+  $('showWake').checked = true;
+  setView('analysis');
+  map.setView(ll(p.origin),Math.max(15,map.getZoom()),{animate:false});
+  fitted = false;
+}
+function detail() {
+  const el = $('detail');
+  el.replaceChildren();
+  if (active < 0) {
+    const empty = make('div','','sideblock empty');
+    empty.append(icon('scan'),make('h3',result?'No wakes detected':'No results yet'));
+    empty.append(make('p',result?'No trail passed the model and geometry checks. Vessels may still be present.':'Run inference or load the saved result for this scene.'));
+    if (result) {
+      const total = result.ais.length;
+      empty.append(make('p',result.ais_available ? total+' AIS position'+(total===1?'':'s')+' in the tile.' : 'AIS data unavailable for this acquisition.'));
+      const browse = make('button','Browse scenes with wakes','outline');
+      browse.onclick = () => openPicker(true);
+      empty.append(browse);
+    }
+    el.append(empty);
+    return;
+  }
+  const p = result.features[active].properties;
+  const [label,color] = statusMap[p.classification];
+  const metrics = make('div','','sideblock measure');
+  const heading = make('h3','Wake measurements');
+  const grid = make('div','','metric-grid');
+  const directed = p.heading_deg != null;
+  for (const [glyph,title,value] of [
+    ['length','Visible length',p.wake_length_m.toLocaleString('en-US')+' m'],
+    ['compass',directed?'Heading':'Axis',format(p.heading_deg ?? p.axis_deg,'°')]
+  ]) {
+    const metric = make('div'), name = make('span',title);
+    name.prepend(icon(glyph));
+    metric.append(name,make('strong',value));
+    grid.append(metric);
+  }
+  const rows = make('dl');
+  pairs(rows,[['Est. speed',format(p.speed_estimate_kn,' kn')],['Est. size',format(p.size_class)],
+    ['Sanctuary',p.boundary_uncertain?'Near boundary':p.inside_sanctuary?'Inside':'Outside']]);
+  const zoom = make('button','Inspect origin','inspect');
+  zoom.prepend(icon('focus'));
+  zoom.append(icon('arrow'));
+  zoom.title = coord(p.origin);
+  zoom.onclick = () => inspect(p);
+  metrics.append(heading,grid,rows,zoom);
+
+  const evidence = make('div','','sideblock evidence');
+  evidence.style.setProperty('--status',color);
+  const title = make('h3','AIS association');
+  title.prepend(icon('radio'));
+  const match = p.ais_match;
+  const note = make('div','','reason');
+  note.append(make('strong',match ? label+' · '+p.ais_distance_m+' m offset' : label),make('p',p.reason));
+  const ais = make('dl');
+  const items = match ? [['MMSI',match.mmsi],['Reported speed',format(match.speed,' kn')],['Reported length',format(match.length,' m')]]
+    : [['Continuous tracks',p.nearby_tracks],['Historical days',p.history_days]];
+  pairs(ais,[...items,['AIS coverage',cap(p.ais_coverage)]]);
+  evidence.append(title,note,ais);
+  el.append(metrics,evidence);
+}
+function select(idx, pan = false) {
+  active = idx;
+  wakes.clearLayers();
+  [...$('results').children].forEach((el,i) => el.setAttribute('aria-pressed',i === idx));
+  for (const [i,f] of (result?.features || []).entries()) {
+    const p = f.properties, color = statusMap[p.classification][1];
+    const chosen = i === idx;
+    const polygon = L.geoJSON(f,{style:{color:'#67fff4',weight:chosen ? 2.6 : 1.9,
+      fillOpacity:chosen ? .27 : .13,dashArray:chosen ? null : '5 3',className:'wake-outline'}});
+    const pick = () => {
+      select(i);
+      if (mobile.matches) openPanel('detections',true);
+      else {
+        $('results').children[i].scrollIntoView({block:'nearest'});
+        document.querySelector('.right').scrollTop = 0;
+      }
+    };
+    polygon.on('click',pick).addTo(wakes);
+    if (p.ais_match && $('showAIS').checked) {
+      L.polyline([ll(p.origin),ll(p.ais_match.pos)],{weight:2.5,color,dashArray:'3 4',interactive:false}).addTo(wakes);
+    }
+    L.circleMarker(ll(p.origin),{radius:5,color:'#041822',weight:2,fill:true,fillColor:color,fillOpacity:1}).on('click',pick).addTo(wakes);
+    const markerLabel = 'Wake '+count(i+1);
+    const tag = make('div',markerLabel,'beacon'+(chosen?' selected':''));
+    tag.style.setProperty('--dot',color);
+    tag.prepend(make('span'));
+    const flip = (p.origin[0]-tile.bounds[0])/(tile.bounds[2]-tile.bounds[0]) > .7;
+    // Stagger callouts for paired wakes, including at the smallest overview zoom.
+    const above = result.features.length > 1 && i === 0;
+    const mapIcon = L.divIcon({className:'label-anchor'+(flip?' flip':'')+(above?' above':''),html:tag,iconSize:[88,32],
+      iconAnchor:[flip?116:-28,above?54:-22]});
+    L.marker(ll(p.origin),{title:markerLabel,alt:markerLabel,zIndexOffset:chosen?1200:500,icon:mapIcon})
+      .on('click',pick).addTo(wakes);
+    if (chosen && pan) map.panInside(ll(p.origin),{padding:[120,100],animate:false});
+  }
+  detail();
+}
+function show(data) {
+  result = data;
+  const features = data?.features || [];
+  $('export').disabled = !data;
+  $('mode').textContent = data?.mode === 'saved' ? 'Saved run' : data ? 'Live run' : 'No run';
+  $('mobileTile').textContent = 'Tile '+count(tiles.indexOf(tile)+1)+' · '+$('mode').textContent;
+  $('mode').classList.toggle('live',data?.mode === 'live');
+  $('count').textContent = count(features.length);
+  $('results').replaceChildren();
+  features.forEach(({properties:p},i) => {
+    const [status,color] = statusMap[p.classification];
+    const b = make('button','','result');
+    b.style.setProperty('--status',color);
+    const line = make('span','','line');
+    const label = make('span',status,'status');
+    line.append(icon('wave'),make('strong','Wake '+count(i+1)),label);
+    const score = make('span','','score');
+    const track = make('span','','track');
+    track.style.setProperty('--score',percent(p));
+    score.append(make('span','Model score'),track,make('b',percent(p)));
+    b.append(line,score);
+    b.onclick = () => {
+      $('showWake').checked = true;
+      setView('analysis');
+      select(i,true);
+      if (mobile.matches) $('sheetContent').scrollTop = 0;
+    };
+    $('results').append(b);
+  });
+  if (data) renderBoats(data.ais);
+  select(features.length ? 0 : -1);
+  $('stats').replaceChildren();
+  for (const [k,label] of [['all','Wakes'],['matched','Matched'],['ambiguous','Ambiguous'],['potential_dark_vessel','Candidates'],['insufficient_data','Limited']]) {
+    const value = features.filter(f => k === 'all' || f.properties.classification === k).length;
+    const stat = make('button');
+    stat.disabled = !data || !value;
+    stat.title = k === 'potential_dark_vessel' ? 'Candidate alerts are disabled pending validation' : label;
+    stat.style.setProperty('--dot',statusMap[k]?.[1] || '#51e6db');
+    stat.append(make('strong',data ? count(value) : '–'),make('span',label));
+    stat.onclick = () => {
+      const index = features.findIndex(f => k === 'all' || f.properties.classification === k);
+      $('results').children[index].click();
+      if (mobile.matches) openPanel('detections');
+      else $('results').children[index].focus();
+    };
+    $('stats').append(stat);
+  }
+}
+
+// Keep saved and live results distinct, and discard stale replies after navigation.
+function setLoading(value) {
+  loading = value;
+  for (const id of ['infer','mobileRun']) {
+    $(id).disabled = value;
+    $(id).querySelector('span').textContent = value ? 'Analyzing…' : 'Run inference';
+    $(id).classList.toggle('busy', value);
+  }
+  for (const id of ['choose','mobileChoose','prev','next']) $(id).disabled = value;
+  $('saved').disabled = value || !tile.saved;
+  $('saved').hidden = !tile.saved || result?.mode === 'saved';
+}
+async function saved() {
+  const key = ++runID;
+  try {
+    const r = await get('/api/tiles/'+tile.id+'/saved');
+    if (key === runID) {
+      show(r);
+      notify();
+      $('saved').hidden = true;
+    }
+  } catch (e) {
+    if (key === runID) notify(e.message,true);
+  }
+}
+async function change(next, updateUrl = true) {
+  if (loading) return;
+  closePanel();
+  const key = ++runID;
+  tile = next;
+  if (updateUrl) {
+    const url = new URL(location.href);
+    url.searchParams.set('tile',tile.id);
+    history.replaceState(null,'',url);
+  }
+  notify();
+  renderBoats([]);
+  show(null);
+  $('thumb').src = tile.preview;
+  $('date').textContent = $('mobileDate').textContent = date(tile);
+  const number = 'Tile '+count(tiles.indexOf(tile)+1);
+  $('tilenum').textContent = number+' of '+tiles.length;
+  pairs($('metadata'),[['Satellite','Sentinel-1A'],['Acquired',tile.utc.slice(11,19)+' UTC'],
+    ['Orbit',cap(tile.orbit)],['Incidence',format(tile.incidence_deg,'°')],['Pixel spacing','10 m']]);
+  sar?.remove();
+  sar = L.imageOverlay(tile.preview,bounds(tile.bounds),{pane:'tilePane',zIndex:4,className:'scene-raster'});
+  setLoading(false);
+  fit();
+  setView('analysis');
+  if (tile.saved) return saved();
+  try {
+    const data = await get('/api/tiles/'+tile.id+'/ais');
+    if (key === runID) renderBoats(data.ais);
+  } catch (e) {
+    if (key === runID) notify(e.message,true);
+  }
+}
+async function run() {
+  if (loading || !tile) return;
+  closePanel();
+  const key = ++runID, start = Date.now();
+  setLoading(true);
+  let phase = 'Connecting to inference service';
+  const tick = () => notify(phase+' · '+Math.floor((Date.now()-start)/1000)+' s');
+  const timer = setInterval(tick,1000);
+  const timeout = new AbortController();
+  const limit = setTimeout(() => timeout.abort(),185000);
+  tick();
+  try {
+    const job = await get('/api/infer',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({tile_id:tile.id}),signal:timeout.signal});
+    while (key === runID) {
+      await new Promise(r => setTimeout(r,2000));
+      const data = await get('/api/jobs/'+job.job_id,{signal:timeout.signal});
+      if (data.stage === 'completed') {
+        show(data.result);
+        setView('analysis');
+        notify();
+        return;
+      }
+      if (data.stage === 'failed') throw Error(data.error);
+      phase = ({connecting:'Connecting to inference service',queued:'Waiting for GPU',analyzing:'Analyzing satellite imagery',matching:'Cross-checking AIS tracks'})[data.stage] || phase;
+      tick();
+    }
+  } catch (e) {
+    notify(timeout.signal.aborted ? 'Run timed out. Retry or view the saved result.' : e.message,true);
+  } finally {
+    clearInterval(timer);
+    clearTimeout(limit);
+    setLoading(false);
+  }
+}
+$('infer').onclick = $('mobileRun').onclick = run;
+$('saved').onclick = saved;
+for (const [id,step] of [['prev',-1],['next',1]]) {
+  $(id).onclick = () => change(tiles[(tiles.indexOf(tile)+step+tiles.length)%tiles.length]);
+}
+function renderCatalog() {
+  $('catalog').replaceChildren();
+  const term = $('search').value.trim().toLowerCase();
+  for (const [i,t] of tiles.entries()) {
+    if ($('withWakes').checked && !t.saved_count) continue;
+    if ($('orbit').value && t.orbit !== $('orbit').value) continue;
+    const number = 'Tile '+count(i+1);
+    if (![t.id,date(t),t.utc,number].join(' ').toLowerCase().includes(term)) continue;
+    const b = make('button','',t === tile ? 'current' : ''), img = make('img');
+    img.src = t.preview;
+    img.alt = '';
+    img.loading = 'lazy';
+    const label = make('span',date(t));
+    label.append(make('small',number+' · '+t.utc.slice(11,16)+' UTC'));
+    label.append(make('small',t.saved_count ? t.saved_count+' saved '+(t.saved_count===1?'wake':'wakes') : cap(t.orbit),t.saved_count?'accent':''));
+    b.append(img,label);
+    if (t === tile) {
+      b.append(icon('check'));
+      b.setAttribute('aria-current','true');
+    }
+    b.onclick = () => {
+      $('picker').close();
+      change(t);
+    };
+    $('catalog').append(b);
+  }
+  const total = $('catalog').childElementCount;
+  $('filtered').textContent = total+' of '+tiles.length+' scenes';
+  if (!total) $('catalog').append(make('p','No scenes found. Try another date or clear the filters.','empty'));
+}
+function resetFilters(positives = false) {
+  $('search').value = $('orbit').value = '';
+  $('withWakes').checked = positives;
+  renderCatalog();
+}
+function openPicker(positives = false) {
+  if (loading || !tiles.length) return;
+  closePanel();
+  resetFilters(positives);
+  $('picker').showModal();
+  $('catalog').querySelector('.current')?.scrollIntoView({block:'nearest'});
+}
+$('choose').onclick = $('mobileChoose').onclick = () => openPicker();
+for (const el of ['search','orbit','withWakes']) $(el).oninput = renderCatalog;
+$('clearFilters').onclick = () => resetFilters();
+$('export').onclick = () => {
+  if (!result) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/geo+json'}));
+  a.download = 'wakewatch-'+tile.id+'-'+result.mode+'.geojson';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href),1000);
+};
+(async () => {
+  const [data,boundary,chart] = await Promise.all([get('/api/tiles'),get('/api/sanctuary'),get('/preview/chart.json')]);
+  tiles = data;
+  L.imageOverlay('/preview/chart.webp',bounds(chart),{pane:'tilePane',zIndex:1}).addTo(map);
+  zone = L.geoJSON(boundary,{style:{color:'#baadff',weight:2.2,dashArray:'8 6',fillOpacity:.045},interactive:false});
+  $('api').textContent = 'API connected';
+  $('api').classList.add('connected');
+  const requested = new URLSearchParams(location.search).get('tile');
+  await change(tiles.find(t => t.id === requested) || tiles.find(t => t.id === '20240811T14_0') || tiles[0],false);
+})().catch(e => {
+  $('api').textContent = 'Connection lost';
+  $('api').classList.remove('connected');
+  notify(e.message,true);
+});

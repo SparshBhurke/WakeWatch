@@ -13,8 +13,9 @@ The [2022–2024 study](reports/channel-v2/README.md) compares the release and a
 ## Try the public demo
 
 1. Start on **August 11, 2024** (`20240811T14_0`). The saved example loads without GPU time. Select **Run inference** to request a fresh prediction. The two hosts can take time to wake up.
-2. Select the outlined wake. Compare the estimated origin and the AIS position 201 m away. Toggle the radar, boundary and vessel layers. Export the [GeoJSON](reports/example.geojson).
-3. Compare the December 21 tile `20241221T01_0` inside the sanctuary with the two ambiguous hypotheses in `20240904T14_0`. Review a blank tile to see a valid empty response.
+2. Choose **Compare**. Drag the divider to compare the radar preview with the wake outline. Switch to **Analysis** and select the wake, then **Inspect origin**. Tap the yellow arrow to see the AIS report 201 m away. Export the [GeoJSON](reports/example.geojson).
+3. Select the date, filter by **With wakes**, and compare the [December 21 tile](https://wakewatch-sar.onrender.com/dashboard?tile=20241221T01_0) inside the sanctuary with the [two ambiguous detections on September 4](https://wakewatch-sar.onrender.com/dashboard?tile=20240904T14_0). Yellow counts group nearby vessels at the current zoom. Tap a count to zoom in.
+4. On a phone, use **Scene**, **Layers** or **Detections** along the bottom. Tapping a wake opens a compact evidence panel. Swipe the handle up to expand it or down to return to the map. The URL updates when you change tiles and opens that tile's saved result when shared.
 
 **Research status** · The current model missed its accuracy goals. Public test Dice was 0.442. Only three local chips were held out, with zero overlap on their single provisional positive. Six full-tile hypotheses yielded two plausible AIS associations. All six lacked usable wave speeds. Size predictions and dark-vessel flags remain disabled in this catalog. Use this demo to review evidence and failure modes.
 
@@ -30,6 +31,8 @@ python -m uvicorn deployment.render.app.main:app --host 127.0.0.1 --port 8000 --
 Open the [project website](http://127.0.0.1:8000/) or go straight to the [dashboard](http://127.0.0.1:8000/dashboard). The initial August 11 example is a saved prediction. **Run inference** submits the selected tile ID to the public Space. Saved predictions, image previews, the contextual chart, map controls and SQLite AIS windows work offline. A saved result is always identified as such.
 
 The project page uses the saved August 11 GeoJSON and three v2 examples from the held-out set. Regenerate the latter with `python -m src.site_assets` after reproducing the [local evaluation](reports/channel-v2/METHODS.md). The opening ship illustration is AI-generated. All radar examples come from Sentinel-1.
+
+Optional browser tests run against the in-process API using saved scenes. Install `pytest` and `playwright` in your development environment, run `python -m playwright install chromium` if Chrome is unavailable, then run `python -m pytest tests/test_dashboard.py -q`. These tests make no GPU requests.
 
 ## Architecture
 

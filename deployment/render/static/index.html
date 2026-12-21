@@ -1,77 +1,157 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#08141e">
-<title>WakeWatch · Channel Islands</title>
-<link rel="icon" href="/static/brand.svg">
-<link rel="stylesheet" href="/static/vendor/leaflet.css">
-<link rel="stylesheet" href="/static/style.css">
-<script src="/static/vendor/leaflet.js" defer></script>
-<script src="/static/app.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#06141f">
+  <title>Dashboard · WakeWatch</title>
+  <link rel="icon" href="/static/brand.svg">
+  <link rel="preload" href="/static/vendor/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/vendor/leaflet.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/vendor/leaflet.js" defer></script>
+  <script src="/static/app.js" defer></script>
 </head>
 <body>
 <header>
   <a class="brand" href="/" aria-label="WakeWatch project overview"><img src="/static/brand.svg" alt="">Wake<span>Watch</span></a>
-  <div class="location"><i data-icon="pin"></i>Channel Islands<span> / </span><small>California, US</small></div>
-  <div id="api" class="online"><b></b>API connected</div>
-  <button id="help" aria-label="How WakeWatch works" title="How WakeWatch works"><i data-icon="info"></i></button>
-  <button id="export" class="outline" disabled><i data-icon="download"></i>Export GeoJSON</button>
+  <nav aria-label="Project">
+    <a href="/">Overview</a>
+    <a href="/dashboard" aria-current="page">Dashboard</a>
+    <a href="/#method">How it works</a>
+    <a href="/#results">Results</a>
+  </nav>
+  <div class="tools">
+    <button id="help" title="Dashboard guide" aria-label="Dashboard guide"><i data-icon="help"></i></button>
+    <button id="export" class="outline" disabled aria-label="Export GeoJSON"><i data-icon="download"></i><span>Export <span>GeoJSON</span></span></button>
+  </div>
 </header>
+<div class="mobile-bar">
+  <button class="scene-choice" id="mobileChoose" aria-label="Choose a scene" aria-haspopup="dialog" disabled>
+    <i data-icon="calendar"></i><span><strong id="mobileDate">Loading…</strong><small id="mobileTile"></small></span><i data-icon="down"></i>
+  </button>
+  <button id="mobileRun" class="primary" disabled><i data-icon="scan"></i><span>Run inference</span></button>
+</div>
 <main>
-<aside class="left">
-  <div class="sideblock">
-    <h2><i data-icon="sat"></i>Scene explorer</h2>
-    <label class="kicker" for="choose">Acquisition</label>
-    <button id="choose" class="selector" aria-haspopup="dialog"><i data-icon="calendar"></i><strong id="date">Loading…</strong><i data-icon="down"></i></button>
-    <div class="preview"><img id="thumb" alt="SAR scene preview"><span>VV + VH</span><em id="tilenum"></em></div>
-    <dl id="metadata"></dl>
-    <button id="infer" class="primary" disabled><i data-icon="scan"></i>Run inference</button>
-    <button id="saved" class="textbtn">Open saved result</button>
-  </div>
-  <div class="sideblock layers">
-    <h2><i data-icon="layers"></i>Map layers</h2>
-    <label><span class="swatch image"></span>SAR imagery<input id="showSAR" type="checkbox" checked></label>
-    <label><span class="swatch wake"></span>Wake polygons<input id="showWake" type="checkbox" checked></label>
-    <label><span class="swatch ship"></span>AIS vessels<input id="showAIS" type="checkbox" checked></label>
-    <label><span class="swatch border"></span>Sanctuary boundary<input id="showZone" type="checkbox" checked></label>
-  </div>
-  <div class="source">Copernicus Sentinel-1 · NOAA AIS<br>Historical data · 2024</div>
-</aside>
-<section class="workspace">
-  <div id="map" aria-label="Sentinel-1 and vessel map"></div>
-  <div class="hud">
-    <span class="mapname"><i data-icon="focus"></i> <span id="coords">Santa Barbara Channel</span></span>
-    <button id="fit" title="Fit scene" aria-label="Fit scene"><i data-icon="fit"></i></button>
-  </div>
-  <div id="north">N<span></span></div>
-  <div id="legend"><span></span>Sanctuary</div>
-  <div id="job" role="status" hidden></div>
-  <div class="stats" id="stats"></div>
-</section>
-<aside class="right">
-  <div class="sideblock">
-    <div class="titleline"><h2>Detections <span id="count">0</span></h2><span id="mode">Archive</span></div>
-    <div id="results"></div>
-  </div>
-  <div class="sideblock" id="detail"></div>
-  <div class="disclaimer"><i data-icon="info"></i>Unmatched wakes require review. AIS gaps alone cannot establish intent.</div>
-</aside>
+  <aside class="left" aria-label="Scene and map controls">
+    <section id="sceneControls">
+      <div class="location">
+        <div class="eyebrow">Study area</div>
+        <h1>Channel Islands</h1>
+        <p><i data-icon="pin"></i>California, USA</p>
+      </div>
+      <div class="sideblock">
+        <div class="titleline">
+          <h2><i data-icon="sat"></i>Scene explorer</h2>
+          <div class="arrows">
+            <button id="prev" title="Previous scene" aria-label="Previous scene" disabled><i data-icon="left"></i></button>
+            <button id="next" title="Next scene" aria-label="Next scene" disabled><i data-icon="right"></i></button>
+          </div>
+        </div>
+        <button id="choose" class="scene-choice" aria-haspopup="dialog" disabled>
+          <img id="thumb" alt=""><span><strong id="date">Loading…</strong><small id="tilenum"></small></span><i data-icon="down"></i>
+        </button>
+        <dl id="metadata"></dl>
+        <button id="infer" class="primary" disabled><i data-icon="scan"></i><span>Run inference</span></button>
+        <button id="saved" class="textbtn" hidden><i data-icon="history"></i>Open saved result</button>
+      </div>
+    </section>
+    <section id="layers" class="sideblock">
+      <div class="titleline">
+        <h2><i data-icon="layers"></i>Map layers</h2>
+        <button class="reset" id="reset">Reset</button>
+      </div>
+      <label><i data-icon="image"></i>SAR imagery<input id="showSAR" type="checkbox" checked></label>
+      <div class="opacity"><label for="opacity">Opacity</label><input id="opacity" type="range" min="0" max="100" value="100"><output for="opacity" id="opacityLabel">100%</output></div>
+      <label><i data-icon="wave"></i>Wake polygons<input id="showWake" type="checkbox" checked></label>
+      <label><i data-icon="vessel"></i>AIS vessels<input id="showAIS" type="checkbox" checked></label>
+      <label><i data-icon="boundary"></i>Sanctuary boundary<input id="showZone" type="checkbox" checked></label>
+    </section>
+    <div class="source"><span class="online" id="api">Connecting</span><span>U-Net v1</span></div>
+  </aside>
+  <section class="workspace" aria-label="Map and wake counts">
+    <div class="viewport">
+      <div id="map" aria-label="Sentinel-1 and vessel map"></div>
+      <div class="view-switch glass" role="group" aria-label="Map view">
+        <button data-view="analysis" aria-pressed="true" title="Radar with selected layers"><i data-icon="layers"></i>Analysis</button>
+        <button data-view="radar" aria-pressed="false" title="Radar without overlays"><i data-icon="image"></i>Radar</button>
+        <button data-view="compare" aria-pressed="false" title="Drag to compare radar and analysis"><i data-icon="compare"></i>Compare</button>
+      </div>
+      <div id="divider" hidden>
+        <div class="rail"><i data-icon="slide"></i></div>
+        <input id="split" type="range" min="5" max="95" value="40" aria-label="Radar and analysis split">
+      </div>
+      <div class="maptools">
+        <button class="glass" id="expand" title="Expand map" aria-label="Expand map" aria-pressed="false"><i data-icon="expand"></i></button>
+        <div class="glass">
+          <button id="plus" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
+          <button id="minus" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
+        </div>
+        <button class="glass" id="fit" title="Fit scene" aria-label="Fit scene"><i data-icon="focus"></i></button>
+      </div>
+      <div id="north" aria-hidden="true">N<span></span></div>
+      <button class="glass mapname" id="position" title="Copy map center coordinates"><i data-icon="pin"></i><span id="coords">Santa Barbara Channel</span><i data-icon="copy"></i></button>
+      <div id="job" class="glass" role="status" hidden><span></span><button id="dismiss" aria-label="Dismiss"><i data-icon="x"></i></button></div>
+    </div>
+    <div id="stats" aria-label="Detection counts"></div>
+  </section>
+  <aside class="right" aria-label="Wake analysis">
+    <section id="detections">
+      <div class="sideblock">
+        <div class="titleline">
+          <h2>Detections <span id="count">0</span></h2>
+          <span id="mode">Loading</span>
+        </div>
+        <div id="results"></div>
+      </div>
+      <div id="detail"></div>
+    </section>
+    <p class="disclaimer"><i data-icon="info"></i>Historical imagery. An AIS gap alone cannot establish intent.</p>
+  </aside>
 </main>
-<dialog id="picker"><div class="modalhead"><h2>Choose a scene</h2><button aria-label="Close" data-close>×</button></div>
-<div id="catalog"></div></dialog>
-<dialog id="methods"><div class="modalhead"><h2>About WakeWatch</h2><button aria-label="Close" data-close>×</button></div>
-<div class="explain">
-<p>Explore historical Sentinel-1 radar scenes from the Santa Barbara Channel. The cyan polygons mark model predictions. Each small numbered circle marks an estimated wake origin.</p>
-<h3>Live inference and saved results</h3>
-<p>Run inference sends a tile ID to the ZeroGPU Space. A U-Net segments the image. Geometry checks estimate a wake origin and the server compares it with NOAA AIS tracks interpolated to the tile center time. Saved results use previously computed polygons. Neither mode tracks live vessels.</p>
-<h3>Read the evidence</h3>
-<p>Green means a compatible AIS track was found. Amber indicates uncertainty. Gray indicates insufficient evidence. An experimental red review flag requires reliable local coverage and a validated model. This release keeps that flag disabled pending local validation.</p>
-<p>The model score is a mean pixel score, not a calibrated probability. Wake length is the visible trail. A speed estimate needs clear transverse waves and adequate depth. Vessel length from AIS is a separate reported value. Model size estimates remain off without enough verified vessels.</p>
-<h3>Sources and limitations</h3>
-<p>Some archive tiles were selected near AIS positions and others sample fixed locations. This catalog cannot measure fleet prevalence. The outline indicates a protected sanctuary where transit is permitted. For research only.</p>
-<p>Contains modified Copernicus Sentinel data (2024), Microsoft Planetary Computer, NOAA MarineCadastre, NOAA ETOPO 2022, GSHHG and NOAA sanctuary polygons. The bathymetric chart is for context only.</p>
-<a href="https://github.com/SparshBhurke/WakeWatch" target="_blank" rel="noopener">Source code and evaluation ↗</a>
-</div></dialog>
-</body></html>
+<nav class="mobile-nav" aria-label="Dashboard panels">
+  <button data-panel="map" aria-pressed="true"><i data-icon="map"></i>Map</button>
+  <button data-panel="sceneControls" aria-pressed="false"><i data-icon="sat"></i>Scene</button>
+  <button data-panel="layers" aria-pressed="false"><i data-icon="layers"></i>Layers</button>
+  <button data-panel="detections" aria-pressed="false"><i data-icon="scan"></i>Detections</button>
+</nav>
+<dialog id="sheet">
+  <div class="handle">
+    <button id="sizePanel" aria-label="Expand evidence"><i data-icon="down"></i></button>
+    <span></span>
+    <button data-close aria-label="Close panel"><i data-icon="x"></i></button>
+  </div>
+  <div id="sheetContent"></div>
+</dialog>
+<dialog id="picker" aria-labelledby="pickerTitle">
+  <div class="modalhead">
+    <h2 id="pickerTitle"><i data-icon="sat"></i>Choose a scene</h2>
+    <button aria-label="Close" data-close><i data-icon="x"></i></button>
+  </div>
+  <div class="filters">
+    <label><i data-icon="search"></i><input id="search" type="search" placeholder="Find a date or tile" aria-label="Find a date or tile"></label>
+    <select id="orbit" aria-label="Orbit"><option value="">All orbits</option><option value="ascending">Ascending</option><option value="descending">Descending</option></select>
+    <label><input id="withWakes" type="checkbox">With wakes</label>
+  </div>
+  <div id="catalog"></div>
+  <div class="catalogFoot"><span id="filtered" role="status"></span><button id="clearFilters" class="reset">Clear filters</button></div>
+</dialog>
+<dialog id="methods" aria-labelledby="helpTitle">
+  <div class="modalhead"><h2 id="helpTitle">Dashboard guide</h2><button aria-label="Close" data-close><i data-icon="x"></i></button></div>
+  <div class="explain">
+    <p>Explore historical Sentinel-1 radar scenes from the Santa Barbara Channel. Select the date to browse tiles or filter for scenes with saved wake detections.</p>
+    <h3>Explore the map</h3>
+    <p><b>Analysis</b> shows the selected layers. <b>Radar</b> hides annotations. In <b>Compare</b>, drag the handle to reveal the radar preview on the left and the analysis on the right. Zoom or pan either side. Use the crosshair to fit the whole tile.</p>
+    <p>Select a cyan wake outline to inspect its measurements. The dot marks the estimated origin. Yellow arrows show AIS positions. Tap one for vessel details, or select a yellow count to zoom in on nearby vessels. The dashed purple boundary marks the sanctuary, where transit is permitted.</p>
+    <h3>Saved results and live inference</h3>
+    <p>Saved runs load automatically. Run inference sends the selected tile ID to a U-Net on Hugging Face. The server compares the detected wakes with historical NOAA AIS positions interpolated to the radar time. Export downloads the full result for the selected tile.</p>
+    <h3>Interpret the evidence</h3>
+    <p>Green means a compatible AIS track was found. Amber indicates uncertainty. Gray indicates limited evidence. Red candidate flags remain disabled pending validation. A missing AIS match cannot establish illegal activity.</p>
+    <p>The model score averages pixel scores and is uncalibrated. Length describes the visible trail. Estimating speed requires clear transverse waves and adequate depth. Size estimates remain off pending validation. Reported vessel dimensions and speed come from AIS.</p>
+    <h3>Sources and limitations</h3>
+    <p>Some tiles were selected near AIS reports, others at fixed locations. This sample cannot measure fleet prevalence. Contains modified Copernicus Sentinel data (2024), Microsoft Planetary Computer, NOAA MarineCadastre, NOAA ETOPO 2022, GSHHG and NOAA sanctuary polygons. The chart is for research only.</p>
+    <a href="/#method">Explore the project and results →</a>
+  </div>
+</dialog>
+</body>
+</html>
