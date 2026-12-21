@@ -10,6 +10,7 @@ scikit-image==0.25.2
 pillow>=11
 shapely==2.1.2
 rasterio==1.4.4
+affine==3.0.1
 pyproj==3.7.1
 pyshp>=2.3
 requests>=2.32

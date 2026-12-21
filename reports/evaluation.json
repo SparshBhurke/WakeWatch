@@ -1,0 +1,80 @@
+{
+  "threshold": 0.2,
+  "metrics": {
+    "network": {
+      "chips": 78,
+      "pixels": 20447232,
+      "iou": 0.2838692144974541,
+      "dice": 0.4422089279686783,
+      "precision": 0.38237441003636713,
+      "recall": 0.5242433016325531,
+      "average_precision": 0.4291855516479184,
+      "events": 90,
+      "predicted_events": 126,
+      "event_tp": 41,
+      "event_precision": 0.3253968253968254,
+      "event_recall": 0.45555555555555555,
+      "event_f1": 0.37962962962962965
+    },
+    "date_20240313": {
+      "chips": 78,
+      "pixels": 20447232,
+      "iou": 0.2838692144974541,
+      "dice": 0.4422089279686783,
+      "precision": 0.38237441003636713,
+      "recall": 0.5242433016325531,
+      "average_precision": 0.4291855516479184,
+      "events": 90,
+      "predicted_events": 126,
+      "event_tp": 41,
+      "event_precision": 0.3253968253968254,
+      "event_recall": 0.45555555555555555,
+      "event_f1": 0.37962962962962965
+    },
+    "orbit_unspecified": {
+      "chips": 78,
+      "pixels": 20447232,
+      "iou": 0.2838692144974541,
+      "dice": 0.4422089279686783,
+      "precision": 0.38237441003636713,
+      "recall": 0.5242433016325531,
+      "average_precision": 0.4291855516479184,
+      "events": 90,
+      "predicted_events": 126,
+      "event_tp": 41,
+      "event_precision": 0.3253968253968254,
+      "event_recall": 0.45555555555555555,
+      "event_f1": 0.37962962962962965
+    },
+    "replace_lee_with_unfiltered": {
+      "chips": 78,
+      "pixels": 20447232,
+      "iou": 0.2228753935030037,
+      "dice": 0.3645103903261363,
+      "precision": 0.5736813069419332,
+      "recall": 0.2671165653281068,
+      "average_precision": 0.32448254125028875,
+      "events": 90,
+      "predicted_events": 82,
+      "event_tp": 26,
+      "event_precision": 0.3170731707317073,
+      "event_recall": 0.28888888888888886,
+      "event_f1": 0.3023255813953488
+    },
+    "hough": {
+      "chips": 78,
+      "pixels": 20447232,
+      "iou": 0.03275643323682165,
+      "dice": 0.06343496333236641,
+      "precision": 0.03331753596747106,
+      "recall": 0.6604452957378413,
+      "average_precision": 0.03318856430797788,
+      "events": 90,
+      "predicted_events": 159,
+      "event_tp": 0,
+      "event_precision": 0.0,
+      "event_recall": 0.0,
+      "event_f1": 0.0
+    }
+  }
+}

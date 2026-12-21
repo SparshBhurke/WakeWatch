@@ -1,0 +1,29 @@
+<annotations>
+  <version>1.1</version>
+  <image id="0" name="20240811T14_0_0_0.png" width="512" height="512">
+    <polygon label="turbulent_scar" points="28,274;136,316;248,357;353,406;439,445;430,458;338,422;239,376;137,335;24,295"/>
+    <polygon label="kelvin_arm" points="160,153;226,223;305,313;400,403;444,442;432,451;355,387;289,323;212,236;149,165"/>
+    <polygon label="uncertain" points="122,8;148,8;208,139;223,263;198,348;168,433;148,426;173,344;194,259;185,157"/>
+    <box label="vessel" xtl="417" ytl="488" xbr="462" ybr="511"/>
+    <tag label="reviewed"/>
+  </image>
+  <image id="1" name="20241221T01_0_0_384.png" width="512" height="512">
+    <polygon label="turbulent_scar" points="74,438;123,451;183,468;244,491;233,505;179,485;121,469;64,454"/>
+    <polygon label="uncertain" points="248,432;435,393;469,271;511,251;511,511;253,511"/>
+    <tag label="reviewed"/>
+  </image>
+  <image id="2" name="20240425T14_0_0_0.png" width="512" height="512"><tag label="reviewed"/></image>
+  <image id="3" name="20240519T14_0_0_0.png" width="512" height="512"><tag label="reviewed"/></image>
+  <image id="4" name="20240718T01_0_0_0.png" width="512" height="512"><tag label="reviewed"/></image>
+  <image id="5" name="20240718T01_1_0_0.png" width="512" height="512"><tag label="reviewed"/></image>
+  <image id="6" name="20240718T01_2_0_0.png" width="512" height="512"><tag label="reviewed"/></image>
+  <image id="7" name="20240811T01_0_0_0.png" width="512" height="512"><tag label="reviewed"/></image>
+  <image id="8" name="20240811T01_1_0_0.png" width="512" height="512"><tag label="reviewed"/></image>
+  <image id="9" name="20240904T01_0_0_0.png" width="512" height="512"><tag label="reviewed"/></image>
+  <image id="10" name="20240904T01_1_0_0.png" width="512" height="512"><tag label="reviewed"/></image>
+  <image id="11" name="20240904T01_2_0_0.png" width="512" height="512"><tag label="reviewed"/></image>
+  <image id="12" name="20241022T14_0_0_0.png" width="512" height="512"><tag label="reviewed"/></image>
+  <image id="13" name="20241127T14_0_0_0.png" width="512" height="512"><tag label="reviewed"/></image>
+  <image id="14" name="20241221T01_1_0_0.png" width="512" height="512"><tag label="reviewed"/></image>
+  <image id="15" name="20241221T01_2_0_0.png" width="512" height="512"><tag label="reviewed"/></image>
+</annotations>

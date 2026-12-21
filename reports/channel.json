@@ -1,0 +1,80 @@
+{
+  "threshold": 0.2,
+  "metrics": {
+    "network": {
+      "chips": 3,
+      "pixels": 751235,
+      "iou": 0.0,
+      "dice": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "average_precision": 0.004345277869626475,
+      "events": 1,
+      "predicted_events": 12,
+      "event_tp": 0,
+      "event_precision": 0.0,
+      "event_recall": 0.0,
+      "event_f1": 0.0
+    },
+    "date_2024-12-21": {
+      "chips": 3,
+      "pixels": 751235,
+      "iou": 0.0,
+      "dice": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "average_precision": 0.004345277869626475,
+      "events": 1,
+      "predicted_events": 12,
+      "event_tp": 0,
+      "event_precision": 0.0,
+      "event_recall": 0.0,
+      "event_f1": 0.0
+    },
+    "orbit_ascending": {
+      "chips": 3,
+      "pixels": 751235,
+      "iou": 0.0,
+      "dice": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "average_precision": 0.004345277869626475,
+      "events": 1,
+      "predicted_events": 12,
+      "event_tp": 0,
+      "event_precision": 0.0,
+      "event_recall": 0.0,
+      "event_f1": 0.0
+    },
+    "replace_lee_with_unfiltered": {
+      "chips": 3,
+      "pixels": 751235,
+      "iou": 0.0,
+      "dice": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "average_precision": 0.0038716433143343304,
+      "events": 1,
+      "predicted_events": 10,
+      "event_tp": 0,
+      "event_precision": 0.0,
+      "event_recall": 0.0,
+      "event_f1": 0.0
+    },
+    "hough": {
+      "chips": 3,
+      "pixels": 751235,
+      "iou": 0.00390760298600573,
+      "dice": 0.007784786118529278,
+      "precision": 0.003916161164799043,
+      "recall": 0.6413316582914573,
+      "average_precision": 0.004031721598119521,
+      "events": 1,
+      "predicted_events": 3,
+      "event_tp": 0,
+      "event_precision": 0.0,
+      "event_recall": 0.0,
+      "event_f1": 0.0
+    }
+  }
+}

@@ -65,7 +65,7 @@
 <div class="explain">
 <p>Explore historical Sentinel-1 radar scenes from the Santa Barbara Channel. The cyan polygons mark model predictions. Each small numbered circle marks an estimated wake origin.</p>
 <h3>Live inference and saved results</h3>
-<p>Run inference sends a tile ID to the ZeroGPU Space. A U-Net segments the image. Geometry checks estimate a wake origin and the server compares it with NOAA AIS tracks interpolated to the scene midpoint. Saved results use a previously computed mask. Neither mode tracks live vessels.</p>
+<p>Run inference sends a tile ID to the ZeroGPU Space. A U-Net segments the image. Geometry checks estimate a wake origin and the server compares it with NOAA AIS tracks interpolated to the tile center time. Saved results use previously computed polygons. Neither mode tracks live vessels.</p>
 <h3>Read the evidence</h3>
 <p>Green means a compatible AIS track was found. Amber indicates uncertainty. Gray indicates insufficient evidence. An experimental red review flag requires reliable local coverage and a validated model. This release keeps that flag disabled pending local validation.</p>
 <p>The model score is a mean pixel score, not a calibrated probability. Wake length is the visible trail. A speed estimate needs clear transverse waves and adequate depth. Vessel length from AIS is a separate reported value. Model size estimates remain off without enough verified vessels.</p>

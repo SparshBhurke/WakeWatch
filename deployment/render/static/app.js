@@ -88,6 +88,9 @@ function detail(){
  const items=p.ais_match?[['Reported speed',format(p.ais_match.speed,' kn')],['Reported length',format(p.ais_match.length,' m')]]:[['Continuous tracks',p.nearby_tracks],['Historical days',p.history_days]];
  pairs(info,[...items,['AIS coverage',p.ais_coverage]]);
  el.append(info,make('p',coord(p.origin),'data'));
+ const zoom=make('button','Inspect origin ↗','textbtn');
+ zoom.onclick=()=>map.setView(ll(p.origin),15);
+ el.append(zoom);
 }
 function select(idx,pan=false){
  active=idx;wakes.clearLayers();
@@ -150,7 +153,7 @@ async function change(next,initial=false){
  $('thumb').src=tile.preview;$('date').textContent=date(tile);
  $('tilenum').textContent='TILE '+count(tiles.indexOf(tile)+1);
  $('coords').textContent=coord(tile.center);
- pairs($('metadata'),[['Satellite','Sentinel-1A'],['Acquired',tile.utc.slice(11,19)+' UTC'],['Orbit',tile.orbit[0].toUpperCase()+tile.orbit.slice(1)],['Pixel spacing','10 m']]);
+ pairs($('metadata'),[['Satellite','Sentinel-1A'],['Acquired',tile.utc.slice(11,19)+' UTC'],['Orbit',tile.orbit[0].toUpperCase()+tile.orbit.slice(1)],['Incidence',format(tile.incidence_deg,'°')],['Pixel spacing','10 m']]);
  sar?.remove();sar=L.imageOverlay(tile.preview,bounds(tile.bounds),{opacity:.94,zIndex:4});
  setLoading(false);$('saved').hidden=!tile.saved;
  fit();layers();
@@ -189,6 +192,7 @@ $('choose').onclick=()=>{
   img.src=t.preview;img.alt='';img.loading='lazy';
   const label=make('div',date(t));
   label.append(make('small',t.utc.slice(11,16)+' UTC · Tile '+count(i+1)));
+  if(t.saved_count)label.append(make('small',t.saved_count+' saved '+(t.saved_count===1?'wake':'wakes'),'accent'));
   b.append(img,label);b.onclick=()=>{$('picker').close();change(t)};
   $('catalog').append(b);
  }
