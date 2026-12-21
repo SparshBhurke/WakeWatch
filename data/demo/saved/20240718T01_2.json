@@ -1,0 +1,8 @@
+{
+  "type": "FeatureCollection",
+  "tile_id": "20240718T01_2",
+  "features": [],
+  "model": "WakeWatch U-Net v1",
+  "threshold": 0.9,
+  "weights_sha256": "19f00b46333db0e31cc6f513ccf44f125bc0558f6912d1302345ba7b785903b0"
+}

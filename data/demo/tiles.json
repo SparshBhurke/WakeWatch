@@ -1,0 +1,782 @@
+[
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20240425T140050_20240425T140115_053591_068196_rtc",
+    "utc": "2024-04-25T14:01:03.172369Z",
+    "start": "2024-04-25T14:00:50.673633Z",
+    "end": "2024-04-25T14:01:15.671105Z",
+    "orbit": "descending",
+    "relative_orbit": 144,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/4/25/IW/DV/S1A_IW_GRDH_1SDV_20240425T140050_20240425T140115_053591_068196_5569/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/4/25/IW/DV/S1A_IW_GRDH_1SDV_20240425T140050_20240425T140115_053591_068196_5569/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -119.48,
+      34.1033
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      266740.0,
+      0.0,
+      -10.0,
+      3780870.0
+    ],
+    "split": "train",
+    "id": "20240425T14_0",
+    "bounds": [
+      -119.52981705550562,
+      34.0619455366178,
+      -119.43046066858362,
+      34.14466495447297
+    ],
+    "depth_m": 82.1,
+    "water_fraction": 1.0,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20240519T140050_20240519T140115_053941_068E8B_rtc",
+    "utc": "2024-05-19T14:01:03.393921Z",
+    "start": "2024-05-19T14:00:50.895264Z",
+    "end": "2024-05-19T14:01:15.892578Z",
+    "orbit": "descending",
+    "relative_orbit": 144,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/5/19/IW/DV/S1A_IW_GRDH_1SDV_20240519T140050_20240519T140115_053941_068E8B_015F/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/5/19/IW/DV/S1A_IW_GRDH_1SDV_20240519T140050_20240519T140115_053941_068E8B_015F/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -119.48,
+      34.1033
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      266740.0,
+      0.0,
+      -10.0,
+      3780870.0
+    ],
+    "split": "train",
+    "id": "20240519T14_0",
+    "bounds": [
+      -119.52981705550562,
+      34.0619455366178,
+      -119.43046066858362,
+      34.14466495447297
+    ],
+    "depth_m": 82.1,
+    "water_fraction": 1.0,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20240718T015853_20240718T015918_054809_06ACA2_rtc",
+    "utc": "2024-07-18T01:59:06.301185Z",
+    "start": "2024-07-18T01:58:53.801743Z",
+    "end": "2024-07-18T01:59:18.800628Z",
+    "orbit": "ascending",
+    "relative_orbit": 137,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/7/18/IW/DV/S1A_IW_GRDH_1SDV_20240718T015853_20240718T015918_054809_06ACA2_7CAE/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/7/18/IW/DV/S1A_IW_GRDH_1SDV_20240718T015853_20240718T015918_054809_06ACA2_7CAE/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -119.30923,
+      34.15834
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      282640.0,
+      0.0,
+      -10.0,
+      3786610.0
+    ],
+    "split": "train",
+    "id": "20240718T01_0",
+    "bounds": [
+      -119.35894630622316,
+      34.11714037798653,
+      -119.25962504173361,
+      34.19968723245566
+    ],
+    "depth_m": 14.4,
+    "water_fraction": 1.0,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20240718T015853_20240718T015918_054809_06ACA2_rtc",
+    "utc": "2024-07-18T01:59:06.301185Z",
+    "start": "2024-07-18T01:58:53.801743Z",
+    "end": "2024-07-18T01:59:18.800628Z",
+    "orbit": "ascending",
+    "relative_orbit": 137,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/7/18/IW/DV/S1A_IW_GRDH_1SDV_20240718T015853_20240718T015918_054809_06ACA2_7CAE/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/7/18/IW/DV/S1A_IW_GRDH_1SDV_20240718T015853_20240718T015918_054809_06ACA2_7CAE/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -119.88075,
+      34.18243
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      230010.0,
+      0.0,
+      -10.0,
+      3790620.0
+    ],
+    "split": "train",
+    "id": "20240718T01_1",
+    "bounds": [
+      -119.93078294042871,
+      34.14098453798686,
+      -119.83092370808973,
+      34.223952885286636
+    ],
+    "depth_m": 205.2,
+    "water_fraction": 1.0,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20240718T015853_20240718T015918_054809_06ACA2_rtc",
+    "utc": "2024-07-18T01:59:06.301185Z",
+    "start": "2024-07-18T01:58:53.801743Z",
+    "end": "2024-07-18T01:59:18.800628Z",
+    "orbit": "ascending",
+    "relative_orbit": 137,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/7/18/IW/DV/S1A_IW_GRDH_1SDV_20240718T015853_20240718T015918_054809_06ACA2_7CAE/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/7/18/IW/DV/S1A_IW_GRDH_1SDV_20240718T015853_20240718T015918_054809_06ACA2_7CAE/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -120.00136,
+      34.20793
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      218980.0,
+      0.0,
+      -10.0,
+      3793770.0
+    ],
+    "split": "train",
+    "id": "20240718T01_2",
+    "bounds": [
+      -120.05139305223032,
+      34.16644804449268,
+      -119.95140311075924,
+      34.24949947634691
+    ],
+    "depth_m": null,
+    "water_fraction": 1.0,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20240811T015853_20240811T015918_055159_06B8DF_rtc",
+    "utc": "2024-08-11T01:59:06.140494Z",
+    "start": "2024-08-11T01:58:53.641056Z",
+    "end": "2024-08-11T01:59:18.639932Z",
+    "orbit": "ascending",
+    "relative_orbit": 137,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/8/11/IW/DV/S1A_IW_GRDH_1SDV_20240811T015853_20240811T015918_055159_06B8DF_880C/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/8/11/IW/DV/S1A_IW_GRDH_1SDV_20240811T015853_20240811T015918_055159_06B8DF_880C/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -119.84982,
+      34.17512
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      232840.0,
+      0.0,
+      -10.0,
+      3789730.0
+    ],
+    "split": "train",
+    "id": "20240811T01_0",
+    "bounds": [
+      -119.89982275710716,
+      34.133671703255665,
+      -119.79997010527428,
+      34.21664177301148
+    ],
+    "depth_m": 173.9,
+    "water_fraction": 1.0,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20240811T015853_20240811T015918_055159_06B8DF_rtc",
+    "utc": "2024-08-11T01:59:06.140494Z",
+    "start": "2024-08-11T01:58:53.641056Z",
+    "end": "2024-08-11T01:59:18.639932Z",
+    "orbit": "ascending",
+    "relative_orbit": 137,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/8/11/IW/DV/S1A_IW_GRDH_1SDV_20240811T015853_20240811T015918_055159_06B8DF_880C/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/8/11/IW/DV/S1A_IW_GRDH_1SDV_20240811T015853_20240811T015918_055159_06B8DF_880C/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -119.5766,
+      34.11008
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      257850.0,
+      0.0,
+      -10.0,
+      3781840.0
+    ],
+    "split": "train",
+    "id": "20240811T01_1",
+    "bounds": [
+      -119.62641662748766,
+      34.06865195696797,
+      -119.52694930188765,
+      34.1514566399793
+    ],
+    "depth_m": 83.4,
+    "water_fraction": 1.0,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20240811T140048_20240811T140113_055166_06B924_rtc",
+    "utc": "2024-08-11T14:01:00.825804Z",
+    "start": "2024-08-11T14:00:48.326432Z",
+    "end": "2024-08-11T14:01:13.325176Z",
+    "orbit": "descending",
+    "relative_orbit": 144,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/8/11/IW/DV/S1A_IW_GRDH_1SDV_20240811T140048_20240811T140113_055166_06B924_F765/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/8/11/IW/DV/S1A_IW_GRDH_1SDV_20240811T140048_20240811T140113_055166_06B924_F765/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -119.88617,
+      34.18393
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      229520.0,
+      0.0,
+      -10.0,
+      3790800.0
+    ],
+    "split": "train",
+    "id": "20240811T14_0",
+    "bounds": [
+      -119.93615212635824,
+      34.14248320226058,
+      -119.83629148373579,
+      34.22545124752046
+    ],
+    "depth_m": 310.1,
+    "water_fraction": 1.0,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20240811T140048_20240811T140113_055166_06B924_rtc",
+    "utc": "2024-08-11T14:01:00.825804Z",
+    "start": "2024-08-11T14:00:48.326432Z",
+    "end": "2024-08-11T14:01:13.325176Z",
+    "orbit": "descending",
+    "relative_orbit": 144,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/8/11/IW/DV/S1A_IW_GRDH_1SDV_20240811T140048_20240811T140113_055166_06B924_F765/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/8/11/IW/DV/S1A_IW_GRDH_1SDV_20240811T140048_20240811T140113_055166_06B924_F765/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -119.35032,
+      33.9235
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      278250.0,
+      0.0,
+      -10.0,
+      3760650.0
+    ],
+    "split": "train",
+    "id": "20240811T14_1",
+    "bounds": [
+      -119.3999417154801,
+      33.88231506086237,
+      -119.3008950317582,
+      33.96486194274931
+    ],
+    "depth_m": 557.2,
+    "water_fraction": 0.7454,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20240904T015853_20240904T015918_055509_06C5D5_rtc",
+    "utc": "2024-09-04T01:59:06.385687Z",
+    "start": "2024-09-04T01:58:53.886157Z",
+    "end": "2024-09-04T01:59:18.885217Z",
+    "orbit": "ascending",
+    "relative_orbit": 137,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/9/4/IW/DV/S1A_IW_GRDH_1SDV_20240904T015853_20240904T015918_055509_06C5D5_1CFE/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/9/4/IW/DV/S1A_IW_GRDH_1SDV_20240904T015853_20240904T015918_055509_06C5D5_1CFE/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -119.33799,
+      34.2128
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      280120.0,
+      0.0,
+      -10.0,
+      3792710.0
+    ],
+    "split": "train",
+    "id": "20240904T01_0",
+    "bounds": [
+      -119.38782588310742,
+      34.17151425363093,
+      -119.28844252803076,
+      34.25414936214637
+    ],
+    "depth_m": 15.8,
+    "water_fraction": 1.0,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20240904T015853_20240904T015918_055509_06C5D5_rtc",
+    "utc": "2024-09-04T01:59:06.385687Z",
+    "start": "2024-09-04T01:58:53.886157Z",
+    "end": "2024-09-04T01:59:18.885217Z",
+    "orbit": "ascending",
+    "relative_orbit": 137,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/9/4/IW/DV/S1A_IW_GRDH_1SDV_20240904T015853_20240904T015918_055509_06C5D5_1CFE/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/9/4/IW/DV/S1A_IW_GRDH_1SDV_20240904T015853_20240904T015918_055509_06C5D5_1CFE/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -119.51914,
+      34.09708
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      263110.0,
+      0.0,
+      -10.0,
+      3780270.0
+    ],
+    "split": "train",
+    "id": "20240904T01_1",
+    "bounds": [
+      -119.56898793300837,
+      34.055754914513436,
+      -119.46953241540666,
+      34.1384725205003
+    ],
+    "depth_m": 56.4,
+    "water_fraction": 0.9973,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20240904T015853_20240904T015918_055509_06C5D5_rtc",
+    "utc": "2024-09-04T01:59:06.385687Z",
+    "start": "2024-09-04T01:58:53.886157Z",
+    "end": "2024-09-04T01:59:18.885217Z",
+    "orbit": "ascending",
+    "relative_orbit": 137,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/9/4/IW/DV/S1A_IW_GRDH_1SDV_20240904T015853_20240904T015918_055509_06C5D5_1CFE/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/9/4/IW/DV/S1A_IW_GRDH_1SDV_20240904T015853_20240904T015918_055509_06C5D5_1CFE/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -119.77172,
+      34.15509
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      239980.0,
+      0.0,
+      -10.0,
+      3787310.0
+    ],
+    "split": "train",
+    "id": "20240904T01_2",
+    "bounds": [
+      -119.8216801655108,
+      34.11370318936169,
+      -119.72195470833663,
+      34.196587606454095
+    ],
+    "depth_m": 169.2,
+    "water_fraction": 1.0,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20240904T140048_20240904T140113_055516_06C61A_rtc",
+    "utc": "2024-09-04T14:01:01.166175Z",
+    "start": "2024-09-04T14:00:48.666757Z",
+    "end": "2024-09-04T14:01:13.665594Z",
+    "orbit": "descending",
+    "relative_orbit": 144,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/9/4/IW/DV/S1A_IW_GRDH_1SDV_20240904T140048_20240904T140113_055516_06C61A_BA9D/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/9/4/IW/DV/S1A_IW_GRDH_1SDV_20240904T140048_20240904T140113_055516_06C61A_BA9D/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -119.26716,
+      34.15741
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      286510.0,
+      0.0,
+      -10.0,
+      3786420.0
+    ],
+    "split": "train",
+    "id": "20240904T14_0",
+    "bounds": [
+      -119.31692990993974,
+      34.11619333223654,
+      -119.21760754167873,
+      34.19874202897269
+    ],
+    "depth_m": null,
+    "water_fraction": 0.8635,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20240904T140048_20240904T140113_055516_06C61A_rtc",
+    "utc": "2024-09-04T14:01:01.166175Z",
+    "start": "2024-09-04T14:00:48.666757Z",
+    "end": "2024-09-04T14:01:13.665594Z",
+    "orbit": "descending",
+    "relative_orbit": 144,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/9/4/IW/DV/S1A_IW_GRDH_1SDV_20240904T140048_20240904T140113_055516_06C61A_BA9D/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/9/4/IW/DV/S1A_IW_GRDH_1SDV_20240904T140048_20240904T140113_055516_06C61A_BA9D/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -119.47547,
+      34.01115
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      266910.0,
+      0.0,
+      -10.0,
+      3770640.0
+    ],
+    "split": "train",
+    "id": "20240904T14_1",
+    "bounds": [
+      -119.52523419269608,
+      33.96980224494862,
+      -119.42598463893049,
+      34.05252259348276
+    ],
+    "depth_m": null,
+    "water_fraction": 0.9666,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20240904T140048_20240904T140113_055516_06C61A_rtc",
+    "utc": "2024-09-04T14:01:01.166175Z",
+    "start": "2024-09-04T14:00:48.666757Z",
+    "end": "2024-09-04T14:01:13.665594Z",
+    "orbit": "descending",
+    "relative_orbit": 144,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/9/4/IW/DV/S1A_IW_GRDH_1SDV_20240904T140048_20240904T140113_055516_06C61A_BA9D/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/9/4/IW/DV/S1A_IW_GRDH_1SDV_20240904T140048_20240904T140113_055516_06C61A_BA9D/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -120.0086,
+      34.24218
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      218420.0,
+      0.0,
+      -10.0,
+      3797590.0
+    ],
+    "split": "train",
+    "id": "20240904T14_2",
+    "bounds": [
+      -120.05871238858758,
+      34.20070670565904,
+      -119.95868256378482,
+      34.283757478431184
+    ],
+    "depth_m": null,
+    "water_fraction": 1.0,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20241022T140049_20241022T140114_056216_06E1CA_rtc",
+    "utc": "2024-10-22T14:01:02.279788Z",
+    "start": "2024-10-22T14:00:49.780952Z",
+    "end": "2024-10-22T14:01:14.778624Z",
+    "orbit": "descending",
+    "relative_orbit": 144,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/10/22/IW/DV/S1A_IW_GRDH_1SDV_20241022T140049_20241022T140114_056216_06E1CA_E77E/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/10/22/IW/DV/S1A_IW_GRDH_1SDV_20241022T140049_20241022T140114_056216_06E1CA_E77E/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -119.48,
+      34.1033
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      266740.0,
+      0.0,
+      -10.0,
+      3780870.0
+    ],
+    "split": "train",
+    "id": "20241022T14_0",
+    "bounds": [
+      -119.52981705550562,
+      34.0619455366178,
+      -119.43046066858362,
+      34.14466495447297
+    ],
+    "depth_m": 82.1,
+    "water_fraction": 1.0,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20241127T140048_20241127T140113_056741_06F6B3_rtc",
+    "utc": "2024-11-27T14:01:00.947847Z",
+    "start": "2024-11-27T14:00:48.448943Z",
+    "end": "2024-11-27T14:01:13.446750Z",
+    "orbit": "descending",
+    "relative_orbit": 144,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/11/27/IW/DV/S1A_IW_GRDH_1SDV_20241127T140048_20241127T140113_056741_06F6B3_F677/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/11/27/IW/DV/S1A_IW_GRDH_1SDV_20241127T140048_20241127T140113_056741_06F6B3_F677/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -119.48,
+      34.1033
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      266740.0,
+      0.0,
+      -10.0,
+      3780870.0
+    ],
+    "split": "val",
+    "id": "20241127T14_0",
+    "bounds": [
+      -119.52981705550562,
+      34.0619455366178,
+      -119.43046066858362,
+      34.14466495447297
+    ],
+    "depth_m": 82.1,
+    "water_fraction": 1.0,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20241221T015851_20241221T015916_057084_07044E_rtc",
+    "utc": "2024-12-21T01:59:04.127269Z",
+    "start": "2024-12-21T01:58:51.628356Z",
+    "end": "2024-12-21T01:59:16.626182Z",
+    "orbit": "ascending",
+    "relative_orbit": 137,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/12/21/IW/DV/S1A_IW_GRDH_1SDV_20241221T015851_20241221T015916_057084_07044E_1247/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/12/21/IW/DV/S1A_IW_GRDH_1SDV_20241221T015851_20241221T015916_057084_07044E_1247/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -119.50274,
+      34.13044
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      264720.0,
+      0.0,
+      -10.0,
+      3783930.0
+    ],
+    "split": "test",
+    "id": "20241221T01_0",
+    "bounds": [
+      -119.55253583997455,
+      34.08908261910251,
+      -119.45304049248242,
+      34.17180075168664
+    ],
+    "depth_m": 99.3,
+    "water_fraction": 1.0,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20241221T015851_20241221T015916_057084_07044E_rtc",
+    "utc": "2024-12-21T01:59:04.127269Z",
+    "start": "2024-12-21T01:58:51.628356Z",
+    "end": "2024-12-21T01:59:16.626182Z",
+    "orbit": "ascending",
+    "relative_orbit": 137,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/12/21/IW/DV/S1A_IW_GRDH_1SDV_20241221T015851_20241221T015916_057084_07044E_1247/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/12/21/IW/DV/S1A_IW_GRDH_1SDV_20241221T015851_20241221T015916_057084_07044E_1247/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -119.98865,
+      34.20247
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      220130.0,
+      0.0,
+      -10.0,
+      3793130.0
+    ],
+    "split": "test",
+    "id": "20241221T01_1",
+    "bounds": [
+      -120.03871418085434,
+      34.1609832391214,
+      -119.93872981642753,
+      34.24403542260417
+    ],
+    "depth_m": null,
+    "water_fraction": 1.0,
+    "shape": [
+      896,
+      896
+    ]
+  },
+  {
+    "scene": "S1A_IW_GRDH_1SDV_20241221T015851_20241221T015916_057084_07044E_rtc",
+    "utc": "2024-12-21T01:59:04.127269Z",
+    "start": "2024-12-21T01:58:51.628356Z",
+    "end": "2024-12-21T01:59:16.626182Z",
+    "orbit": "ascending",
+    "relative_orbit": 137,
+    "epsg": 32611,
+    "source": "Sentinel-1 RTC gamma0",
+    "incidence_deg": null,
+    "vv": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/12/21/IW/DV/S1A_IW_GRDH_1SDV_20241221T015851_20241221T015916_057084_07044E_1247/measurement/iw-vv.rtc.tiff",
+    "vh": "https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2024/12/21/IW/DV/S1A_IW_GRDH_1SDV_20241221T015851_20241221T015916_057084_07044E_1247/measurement/iw-vh.rtc.tiff",
+    "center": [
+      -119.83043,
+      34.16505
+    ],
+    "transform": [
+      10.0,
+      0.0,
+      234600.0,
+      0.0,
+      -10.0,
+      3788560.0
+    ],
+    "split": "test",
+    "id": "20241221T01_2",
+    "bounds": [
+      -119.88038172857819,
+      34.123566254083116,
+      -119.78053968986504,
+      34.20653743802871
+    ],
+    "depth_m": 122.8,
+    "water_fraction": 1.0,
+    "shape": [
+      896,
+      896
+    ]
+  }
+]

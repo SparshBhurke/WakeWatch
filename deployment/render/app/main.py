@@ -1,0 +1,192 @@
+"""One lightweight API worker. Only the Space imports PyTorch or raster libraries."""
+import asyncio
+from collections import deque,OrderedDict
+import json
+import math
+import os
+import secrets
+from pathlib import Path
+from time import monotonic
+
+import httpx
+from fastapi import FastAPI,HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel,ConfigDict,Field
+from src.matching import ROOT,run_match,load_tracks
+
+STATIC=Path(__file__).resolve().parents[1]/"static"
+TILES={x["id"]:x for x in json.loads((ROOT/"tiles.json").read_text())}
+HF=os.environ.get("SPACE_URL","https://sparshbhurke-wakewatch.hf.space").rstrip("/")
+SAVED=ROOT/"saved"
+app=FastAPI(title="WakeWatch",version="1.0")
+if os.getenv("LOCAL_DEV")=="1":
+    app.add_middleware(CORSMiddleware,allow_origins=["http://localhost:5173","http://127.0.0.1:5173"],
+                       allow_methods=["GET","POST"],allow_headers=["Content-Type"])
+app.mount("/static",StaticFiles(directory=STATIC),name="static")
+app.mount("/preview",StaticFiles(directory=ROOT/"preview"),name="previews")
+jobs=OrderedDict()
+tasks=set()
+submissions=deque()
+MAX_SECONDS=180
+
+
+class Inference(BaseModel):
+    model_config=ConfigDict(extra="forbid")
+    tile_id:str=Field(max_length=45,pattern=r"^[a-zA-Z0-9_-]+$")
+
+
+def check(tile_id):
+    if tile_id not in TILES:raise HTTPException(404,"Unknown tile")
+    return TILES[tile_id]
+
+
+@app.get("/")
+def index():
+    return FileResponse(STATIC/"index.html")
+
+
+@app.get("/health")
+def health():
+    return {"ok":True,"tiles":len(TILES),"mode":"remote"}
+
+
+@app.get("/api/tiles")
+def tiles():
+    return [{**{k:t.get(k) for k in ("id","utc","bounds","center","orbit","relative_orbit","scene","source","depth_m","split","shape")},
+             "preview":f"/preview/{key}.webp","saved":(SAVED/(key+".json")).is_file()}
+             for key,t in TILES.items()]
+
+
+@app.get("/api/sanctuary")
+def sanctuary():
+    return FileResponse(ROOT/"sanctuary.geojson",media_type="application/geo+json")
+
+
+@app.get("/api/tiles/{tile_id}/ais")
+def ais(tile_id:str):
+    t=check(tile_id)
+    return run_match({"features":[]},t)
+
+
+@app.get("/api/tiles/{tile_id}/saved")
+def saved(tile_id:str):
+    t=check(tile_id)
+    path=SAVED/(tile_id+".json")
+    if not path.is_file():raise HTTPException(404,"No saved run for this tile")
+    data=json.loads(path.read_text())
+    data["mode"]="saved"
+    return run_match(data,t)
+
+
+def validate(data,tile):
+    if data.get("type")!="FeatureCollection" or data.get("tile_id")!=tile["id"] or len(data["features"])>40:
+        raise ValueError("Unexpected result")
+    w,s,e,n=tile["bounds"]
+    def point(pt):
+        x,y=pt
+        if not w-.0003<=x<=e+.0003 or not s-.0003<=y<=n+.0003:raise ValueError("Coordinates outside tile")
+    for f in data["features"]:
+        g=f["geometry"]
+        p=f["properties"]
+        if f.get("type")!="Feature" or g["type"] not in ("Polygon","MultiPolygon"):
+            raise ValueError("Expected polygon")
+        polys=g["coordinates"] if g["type"]=="MultiPolygon" else [g["coordinates"]]
+        if not polys:raise ValueError("Empty geometry")
+        for poly in polys:
+            if not poly:raise ValueError("Missing rings")
+            for ring in poly:
+                if len(ring)<4 or ring[0]!=ring[-1]:raise ValueError("Invalid ring")
+                for xy in ring:point(xy)
+        point(p["origin"])
+        if not 0<=p["wake_confidence"]<=1 or not 0<p["wake_length_m"]<30000:raise ValueError("Invalid measurements")
+        for k in ("heading_deg","speed_estimate_kn","size_confidence","arm_angle_deg"):
+            if p.get(k) is not None and not math.isfinite(p[k]):raise ValueError("Non-finite value")
+        if not all(isinstance(p[k],bool) for k in ("origin_reliable","inside_sanctuary","boundary_uncertain")):
+            raise ValueError("Invalid flags")
+    return data
+
+
+class SpaceError(Exception):
+    pass
+
+
+def space_failure(detail):
+    if "quota" in detail.lower() or "429" in detail:
+        raise SpaceError("GPU quota reached. Try later or open the saved run.")
+    raise SpaceError("The inference service is unavailable. Retry or open a saved run.")
+
+
+async def predict(tile,job):
+    headers={}
+    if token:=os.environ.get("HF_TOKEN"):headers["Authorization"]="Bearer "+token
+    url=HF+"/gradio_api/call/predict"
+    timeout=httpx.Timeout(connect=12,read=160,write=12,pool=10)
+    async with httpx.AsyncClient(timeout=timeout,headers=headers) as client:
+        # The submit request is never replayed after an uncertain response.
+        r=await client.post(url,json={"data":[tile["id"]]})
+        if not r.is_success:space_failure(str(r.status_code)+r.text[:512])
+        event=r.json()["event_id"]
+        if not event.isalnum():raise ValueError("Invalid event")
+        job["stage"]="queued"
+        async with client.stream("GET",url+"/"+event) as response:
+            if not response.is_success:space_failure(str(response.status_code))
+            event_type=""
+            size=0
+            async for line in response.aiter_lines():
+                size+=len(line)
+                if size>1_000_000:raise ValueError("Response too large")
+                if line.startswith("event:"):event_type=line[6:].strip()
+                if not line.startswith("data:"):continue
+                if event_type=="error":space_failure(line)
+                if event_type=="generating":job["stage"]="analyzing"
+                if event_type=="complete":
+                    result=json.loads(line[5:])[0]
+                    return validate(result,tile)
+    raise SpaceError("The Space closed the connection before returning a prediction.")
+
+
+async def worker(tile,job):
+    try:
+        result=await asyncio.wait_for(predict(tile,job),timeout=MAX_SECONDS)
+        job["stage"]="matching"
+        result["mode"]="live"
+        result=await asyncio.to_thread(run_match,result,tile)
+        job.update(stage="completed",result=result)
+    except (asyncio.TimeoutError,httpx.TimeoutException):
+        job.update(stage="failed",error="Inference timed out. Retry or open the saved run.")
+    except SpaceError as exc:job.update(stage="failed",error=str(exc))
+    except Exception as exc:
+        print("Inference failed",type(exc).__name__,flush=True)
+        job.update(stage="failed",error="No valid result returned. Retry or open the saved run.")
+
+
+@app.post("/api/infer",status_code=202)
+async def submit(req:Inference):
+    tile=check(req.tile_id)
+    now=monotonic()
+    while submissions and now-submissions[0]>60:submissions.popleft()
+    for key in list(jobs):
+        job=jobs[key]
+        if now-job["created"]>900:
+            jobs.pop(key)
+        elif job["stage"] not in ("failed","completed"):
+            if job["tile_id"]==req.tile_id:return {"job_id":key}
+            raise HTTPException(429,"One inference is already running. Retry shortly.")
+    if len(submissions)>=5:raise HTTPException(429,"Demo rate limit reached. Retry in one minute.")
+    submissions.append(now)
+    if len(jobs)>=20:jobs.popitem(last=False)
+    key=secrets.token_urlsafe(18)
+    jobs[key]={"stage":"connecting","tile_id":req.tile_id,"created":now}
+    task=asyncio.create_task(worker(tile,jobs[key]))
+    tasks.add(task)
+    task.add_done_callback(tasks.discard)
+    return {"job_id":key}
+
+
+@app.get("/api/jobs/{key}")
+async def result(key:str):
+    job=jobs.get(key)
+    if not job or monotonic()-job["created"]>900:raise HTTPException(404,"Run expired or service restarted. Retry.")
+    return {k:v for k,v in job.items() if k!="created"}
