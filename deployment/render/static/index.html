@@ -9,8 +9,10 @@
   <link rel="preload" href="/static/vendor/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/vendor/leaflet.css">
   <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/upload.css">
   <script src="/static/vendor/leaflet.js" defer></script>
   <script src="/static/app.js" defer></script>
+  <script src="/static/upload.js" defer></script>
 </head>
 <body>
 <header>
@@ -23,6 +25,7 @@
   </nav>
   <div class="tools">
     <button id="help" title="Dashboard guide" aria-label="Dashboard guide"><i data-icon="help"></i></button>
+    <button id="openUpload" class="outline" aria-haspopup="dialog" aria-label="Upload data" title="Upload GeoTIFF and AIS data" disabled><i data-icon="upload"></i><span>Upload<span> data</span></span></button>
     <button id="export" class="outline" disabled aria-label="Export GeoJSON"><i data-icon="download"></i><span>Export <span>GeoJSON</span></span></button>
   </div>
 </header>
@@ -36,9 +39,9 @@
   <aside class="left" aria-label="Scene and map controls">
     <section id="sceneControls">
       <div class="location">
-        <div class="eyebrow">Study area</div>
-        <h1>Channel Islands</h1>
-        <p><i data-icon="pin"></i>California, USA</p>
+        <div class="eyebrow" id="locationType">Study area</div>
+        <h1 id="locationName">Channel Islands</h1>
+        <p><i data-icon="pin"></i><span id="locationInfo">California, USA</span></p>
       </div>
       <div class="sideblock">
         <div class="titleline">
@@ -52,6 +55,7 @@
           <img id="thumb" alt=""><span><strong id="date">Loading…</strong><small id="tilenum"></small></span><i data-icon="down"></i>
         </button>
         <dl id="metadata"></dl>
+        <button id="returnCatalog" class="textbtn" hidden>Return to archive</button>
         <button id="infer" class="primary" disabled><i data-icon="scan"></i><span>Run inference</span></button>
         <button id="saved" class="textbtn" hidden><i data-icon="history"></i>Open saved result</button>
       </div>
@@ -103,6 +107,7 @@
           <span id="mode">Loading</span>
         </div>
         <div id="results"></div>
+        <p id="uploadStatus" hidden></p>
       </div>
       <div id="detail"></div>
     </section>
@@ -115,6 +120,59 @@
   <button data-panel="layers" aria-pressed="false"><i data-icon="layers"></i>Layers</button>
   <button data-panel="detections" aria-pressed="false"><i data-icon="scan"></i>Detections</button>
 </nav>
+<dialog id="uploadDialog" aria-labelledby="uploadTitle">
+  <div class="modalhead">
+    <h2 id="uploadTitle"><i data-icon="upload"></i>Upload data</h2>
+    <button aria-label="Close upload" data-close><i data-icon="x"></i></button>
+  </div>
+  <form id="uploadForm">
+    <div class="upload-fields">
+      <div class="sources">
+        <label><input type="radio" name="source" value="custom" checked>My GeoTIFF</label>
+        <label><input type="radio" name="source" value="catalog">Archive tile + my AIS</label>
+      </div>
+      <fieldset id="radarFields">
+        <h3><i data-icon="sat"></i>Sentinel-1 radar</h3>
+        <p>Choose calibrated, north-up VV and VH imagery near 10 m spacing. Use a two-band GeoTIFF or add the VV file first.</p>
+        <label class="file-field"><i data-icon="image"></i><span id="rasterName">Choose a GeoTIFF</span><small>.tif</small><input type="file" id="rasterFile" accept=".tif,.tiff" required></label>
+        <p id="rasterInfo" hidden></p>
+        <label class="file-field" id="vhField" hidden><i data-icon="image"></i><span id="vhName">Choose matching VH</span><small>.tif</small><input type="file" id="vhFile" accept=".tif,.tiff"></label>
+        <div class="upload-grid" id="bandChoices" hidden>
+          <label>VV band<select id="vvBand"></select></label>
+          <label>VH band<select id="vhBand"></select></label>
+        </div>
+        <details id="windowFields" hidden>
+          <summary id="windowName">Radar window</summary>
+          <p>Analyze one window at a time. Enter offsets from the upper-left corner, starting at zero. Each side can be 128–1,024 pixels.</p>
+          <div class="upload-grid windows">
+            <label>Left (px)<input type="number" id="offsetX" min="0" step="1" required></label>
+            <label>Top (px)<input type="number" id="offsetY" min="0" step="1" required></label>
+            <label>Width<input type="number" id="windowWidth" min="128" max="1024" required></label>
+            <label>Height<input type="number" id="windowHeight" min="128" max="1024" required></label>
+          </div>
+        </details>
+        <label class="utc">Acquisition time (UTC)<input type="datetime-local" id="acquired" step="0.001" min="2014-01-01T00:00" max="2100-12-31T23:59:59" required></label>
+        <div class="upload-grid">
+          <label>Pixel units<select id="units"><option value="db">Decibels (dB)</option><option value="linear">Linear power</option></select></label>
+          <label>Orbit<select id="uploadOrbit"><option value="unknown">Unknown</option><option value="ascending">Ascending</option><option value="descending">Descending</option></select></label>
+        </div>
+      </fieldset>
+      <div id="archiveSource" hidden><h3><i data-icon="sat"></i>Archive scene</h3><p id="archiveInfo"></p><p>Compare the saved wake outlines for this tile with your CSV. This replaces the archive AIS matches for this run.</p></div>
+      <fieldset id="csvFields">
+        <h3><i data-icon="radio"></i>AIS reports <small id="csvOptional">Optional</small></h3>
+        <p>Include fixes on both sides of the acquisition time, at most five minutes apart. Use UTC or explicit offsets.</p>
+        <label class="file-field"><i data-icon="file"></i><span id="csvName">Choose an AIS CSV</span><small>.csv</small><input type="file" id="aisFile" accept=".csv,text/csv"></label>
+        <div class="sample"><span>MMSI, BaseDateTime, LAT, LON</span><a href="/static/ais-example.csv" download>Example CSV</a></div>
+        <button type="button" id="removeAIS" class="reset" hidden>Remove CSV</button>
+      </fieldset>
+    </div>
+    <div class="upload-footer">
+      <p class="notice">Render receives the selected radar window and AIS fields within ±5 minutes. Only radar samples and grid details go to Hugging Face. Upload results expire on Render after five minutes.</p>
+      <p id="uploadError" role="alert" hidden></p>
+      <button class="primary" id="submitUpload"><i data-icon="scan"></i><span>Analyze upload</span></button>
+    </div>
+  </form>
+</dialog>
 <dialog id="sheet">
   <div class="handle">
     <button id="sizePanel" aria-label="Expand evidence"><i data-icon="down"></i></button>
@@ -140,6 +198,9 @@
   <div class="modalhead"><h2 id="helpTitle">Dashboard guide</h2><button aria-label="Close" data-close><i data-icon="x"></i></button></div>
   <div class="explain">
     <p>Explore historical Sentinel-1 radar scenes from the Santa Barbara Channel. Select the date to browse tiles or filter for scenes with saved wake detections.</p>
+    <h3>Upload your own scene</h3>
+    <p>Choose Upload data, then supply calibrated VV/VH in WGS84 UTM, EPSG:4326 or EPSG:3857 and the UTC acquisition time. For larger scenes, select the pixel window to analyze. Outside the pilot area the shoreline mask is unavailable. Use open-water imagery.</p>
+    <p>CSV-only mode pairs your reports with the selected archive image. The matcher uses your CSV exclusively. SOG, COG and Length are optional. Export to keep your result before changing scenes.</p>
     <h3>Explore the map</h3>
     <p><b>Analysis</b> shows the selected layers. <b>Radar</b> hides annotations. In <b>Compare</b>, drag the handle to reveal the radar preview on the left and the analysis on the right. Zoom or pan either side. Use the crosshair to fit the whole tile.</p>
     <p>Select a cyan wake outline to inspect its measurements. The dot marks the estimated origin. Yellow arrows show AIS positions. Tap one for vessel details, or select a yellow count to zoom in on nearby vessels. The dashed purple boundary marks the sanctuary, where transit is permitted.</p>

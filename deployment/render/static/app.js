@@ -1,6 +1,8 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const icons={
+ upload:'M12 16V3M7 8l5-5 5 5M4 15v5h16v-5',
+ file:'M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h6',
  pin:'M20 10C20 15 12 22 12 22S4 15 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v5 M12 7v.5',
  download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
@@ -50,7 +52,7 @@ const statusMap = {
 };
 const count = n => String(n).padStart(2,'0');
 const date = t => new Date(t.utc).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
-const coord = p => p[1].toFixed(4)+'° N  '+Math.abs(p[0]).toFixed(4)+'° W';
+const coord = p => Math.abs(p[1]).toFixed(4)+'° '+(p[1]<0?'S':'N')+'  '+Math.abs(p[0]).toFixed(4)+'° '+(p[0]<0?'W':'E');
 const format = (v,u='') => v == null ? 'Unavailable' : v + u;
 const cap = v => v ? v[0].toUpperCase() + v.slice(1) : 'Unknown';
 const percent = p => Math.round(p.wake_confidence * 100) + '%';
@@ -63,6 +65,8 @@ L.control.scale({position:'bottomright',imperial:false,maxWidth:92}).addTo(map);
 L.control.attribution({prefix:false}).addAttribution('Copernicus Sentinel 2024 · NOAA · GSHHG · Leaflet').addTo(map);
 const wakes = L.layerGroup(), ships = L.layerGroup();
 let tiles = [], tile, result, sar, zone, active = -1, runID = 0, loading = false, view = 'analysis';
+let archiveTile, uploadRequest;
+const regionalBounds = map.options.maxBounds;
 const viewport = document.querySelector('.viewport');
 
 function pairs(el, rows) {
@@ -408,7 +412,14 @@ function show(data) {
   const features = data?.features || [];
   $('export').disabled = !data;
   $('mode').textContent = data?.mode === 'saved' ? 'Saved run' : data ? 'Live run' : 'No run';
-  $('mobileTile').textContent = 'Tile '+count(tiles.indexOf(tile)+1)+' · '+$('mode').textContent;
+  $('mobileTile').textContent = (data?.upload ? 'Upload' : 'Tile '+count(tiles.indexOf(tile)+1))+' · '+$('mode').textContent;
+  $('uploadStatus').hidden = !data?.upload;
+  if (data?.upload) {
+    const tracks = data.upload;
+    $('uploadStatus').textContent = (tracks.reports
+      ? tracks.reports+' CSV '+(tracks.reports===1?'fix':'fixes')+' · '+tracks.in_view+' AIS '+(tracks.in_view===1?'position':'positions')+' in view.'
+      : 'Radar only. No AIS file supplied.') + (data.grid && !data.grid.coast_mask ? ' Outside the pilot area, land is unmasked.' : '');
+  }
   $('mode').classList.toggle('live',data?.mode === 'live');
   $('count').textContent = count(features.length);
   $('results').replaceChildren();
@@ -457,12 +468,12 @@ function setLoading(value) {
   loading = value;
   for (const id of ['infer','mobileRun']) {
     $(id).disabled = value;
-    $(id).querySelector('span').textContent = value ? 'Analyzing…' : 'Run inference';
+    $(id).querySelector('span').textContent = value ? 'Analyzing…' : uploadRequest?.catalog_id ? 'Rematch AIS' : 'Run inference';
     $(id).classList.toggle('busy', value);
   }
-  for (const id of ['choose','mobileChoose','prev','next']) $(id).disabled = value;
+  for (const id of ['choose','mobileChoose','prev','next','openUpload','returnCatalog']) $(id).disabled = value;
   $('saved').disabled = value || !tile.saved;
-  $('saved').hidden = !tile.saved || result?.mode === 'saved';
+  $('saved').hidden = !tile.saved || result?.mode === 'saved' || !!uploadRequest;
 }
 async function saved() {
   const key = ++runID;
@@ -477,30 +488,41 @@ async function saved() {
     if (key === runID) notify(e.message,true);
   }
 }
+function displayTile(next) {
+  tile = next;
+  const custom = tile.id === 'upload';
+  map.setMaxBounds(custom ? null : regionalBounds);
+  $('locationType').textContent = custom ? 'Uploaded window' : 'Study area';
+  $('locationName').textContent = custom ? 'Sentinel-1' : 'Channel Islands';
+  $('locationInfo').textContent = custom ? coord(tile.center) : 'California, USA';
+  $('returnCatalog').hidden = !uploadRequest;
+  notify();
+  renderBoats([]);
+  $('thumb').src = tile.preview;
+  $('date').textContent = $('mobileDate').textContent = date(tile);
+  const number = 'Tile '+count(tiles.indexOf(tile)+1);
+  $('tilenum').textContent = custom ? 'My GeoTIFF' : number+' of '+tiles.length;
+  pairs($('metadata'),[['Satellite',custom?'Sentinel-1':'Sentinel-1A'],['Acquired',tile.utc.slice(11,19)+' UTC'],
+    ['Orbit',cap(tile.orbit)],custom ? ['Analysis grid',tile.shape[1]+' × '+tile.shape[0]] : ['Incidence',format(tile.incidence_deg,'°')],['Pixel spacing','10 m']]);
+  sar?.remove();
+  sar = L.imageOverlay(tile.preview,bounds(tile.bounds),{pane:'tilePane',zIndex:4,className:'scene-raster'});
+  fit();
+  setView('analysis');
+}
 async function change(next, updateUrl = true) {
   if (loading) return;
   closePanel();
   const key = ++runID;
-  tile = next;
+  archiveTile = next;
+  uploadRequest = null;
   if (updateUrl) {
     const url = new URL(location.href);
-    url.searchParams.set('tile',tile.id);
+    url.searchParams.set('tile',next.id);
     history.replaceState(null,'',url);
   }
-  notify();
-  renderBoats([]);
+  displayTile(next);
   show(null);
-  $('thumb').src = tile.preview;
-  $('date').textContent = $('mobileDate').textContent = date(tile);
-  const number = 'Tile '+count(tiles.indexOf(tile)+1);
-  $('tilenum').textContent = number+' of '+tiles.length;
-  pairs($('metadata'),[['Satellite','Sentinel-1A'],['Acquired',tile.utc.slice(11,19)+' UTC'],
-    ['Orbit',cap(tile.orbit)],['Incidence',format(tile.incidence_deg,'°')],['Pixel spacing','10 m']]);
-  sar?.remove();
-  sar = L.imageOverlay(tile.preview,bounds(tile.bounds),{pane:'tilePane',zIndex:4,className:'scene-raster'});
   setLoading(false);
-  fit();
-  setView('analysis');
   if (tile.saved) return saved();
   try {
     const data = await get('/api/tiles/'+tile.id+'/ais');
@@ -509,7 +531,7 @@ async function change(next, updateUrl = true) {
     if (key === runID) notify(e.message,true);
   }
 }
-async function run() {
+async function run(upload = null) {
   if (loading || !tile) return;
   closePanel();
   const key = ++runID, start = Date.now();
@@ -521,33 +543,50 @@ async function run() {
   const limit = setTimeout(() => timeout.abort(),185000);
   tick();
   try {
-    const job = await get('/api/infer',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({tile_id:tile.id}),signal:timeout.signal});
+    const job = await get(upload ? '/api/uploads' : '/api/infer',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(upload ?? {tile_id:tile.id}),signal:timeout.signal});
     while (key === runID) {
       await new Promise(r => setTimeout(r,2000));
       const data = await get('/api/jobs/'+job.job_id,{signal:timeout.signal});
       if (data.stage === 'completed') {
+        if (upload) {
+          uploadRequest = upload;
+          const fc = data.result;
+          let next = archiveTile;
+          if (upload.radar) {
+            const [w,s,e,n] = fc.bounds;
+            next = {id:'upload',utc:fc.utc,bounds:fc.bounds,center:[(w+e)/2,(s+n)/2],
+              orbit:fc.grid.orbit,shape:fc.grid.shape,preview:'data:image/webp;base64,'+fc.preview};
+            delete fc.preview;
+          }
+          history.replaceState(null,'',location.pathname);
+          displayTile(next);
+          $('reset').click();
+        }
         show(data.result);
         setView('analysis');
         notify();
+        if (upload && mobile.matches) openPanel('detections',true);
         return;
       }
       if (data.stage === 'failed') throw Error(data.error);
-      phase = ({connecting:'Connecting to inference service',queued:'Waiting for GPU',analyzing:'Analyzing satellite imagery',matching:'Cross-checking AIS tracks'})[data.stage] || phase;
+      phase = ({connecting:'Connecting to inference service',queued:upload?.radar ? 'Analyzing radar window' : 'Waiting for GPU',analyzing:'Analyzing satellite imagery',matching:'Cross-checking AIS tracks'})[data.stage] || phase;
       tick();
     }
   } catch (e) {
-    notify(timeout.signal.aborted ? 'Run timed out. Retry or view the saved result.' : e.message,true);
+    const message = timeout.signal.aborted ? 'Run timed out. Retry when ready.' : e.message;
+    notify(upload ? 'Upload failed. '+message.replace('Retry or open a saved run.', 'Reopen Upload to retry.') : message,true);
   } finally {
     clearInterval(timer);
     clearTimeout(limit);
     setLoading(false);
   }
 }
-$('infer').onclick = $('mobileRun').onclick = run;
+$('infer').onclick = $('mobileRun').onclick = () => run(uploadRequest);
+$('returnCatalog').onclick = () => change(archiveTile);
 $('saved').onclick = saved;
 for (const [id,step] of [['prev',-1],['next',1]]) {
-  $(id).onclick = () => change(tiles[(tiles.indexOf(tile)+step+tiles.length)%tiles.length]);
+  $(id).onclick = () => change(tiles[(tiles.indexOf(archiveTile)+step+tiles.length)%tiles.length]);
 }
 function renderCatalog() {
   $('catalog').replaceChildren();

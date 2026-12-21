@@ -75,9 +75,16 @@ def wake_features(prob, db, valid, tile, boundary, threshold, size_model=None):
     mask = ndi.binary_closing((prob >= threshold) & valid, iterations=2) & valid
     labels, count = ndi.label(mask, np.ones((3, 3)))
     tf = Affine(*tile["transform"])
-    if tf.a != 10 or tf.e != -10 or tf.b or tf.d or tile["epsg"] != 32611:
+    epsg = tile["epsg"]
+    if (
+        tf.a != 10
+        or tf.e != -10
+        or tf.b
+        or tf.d
+        or not (32601 <= epsg <= 32660 or 32701 <= epsg <= 32760)
+    ):
         raise ValueError("Expect a 10 m UTM north-up grid")
-    to_geo = Transformer.from_crs(32611, 4326, always_xy=True).transform
+    to_geo = Transformer.from_crs(epsg, 4326, always_xy=True).transform
     vv = db[0]
     contrast = vv - ndi.gaussian_filter(np.where(valid, vv, -20), 8)
     sea = np.median(vv[valid])
@@ -139,7 +146,7 @@ def wake_features(prob, db, valid, tile, boundary, threshold, size_model=None):
         # along the flight line. Intersect with the wake axis only when well conditioned.
         origin = apex.copy()
         method = "mask_end"
-        if reliable:
+        if reliable and tile.get("orbit") in ("ascending", "descending") and epsg == 32611:
             vessel = min(centers, key=lambda c: np.linalg.norm(c - apex))
             flight = np.array([0.22 if tile["orbit"] == "ascending" else -0.22, 1.0])
             matrix = np.column_stack((axis, flight))
@@ -152,6 +159,8 @@ def wake_features(prob, db, valid, tile, boundary, threshold, size_model=None):
                 reliable = False
                 origin = apex
                 method = "mask_end"
+        if not (0 <= origin[0] < valid.shape[1] and 0 <= origin[1] < valid.shape[0]):
+            continue
         X, Y = tf @ tuple(origin + 0.5)
         point = Point(X, Y)
         geom = unary_union(
@@ -170,8 +179,10 @@ def wake_features(prob, db, valid, tile, boundary, threshold, size_model=None):
             origin=list(to_geo(X, Y)),
             origin_reliable=reliable,
             origin_method=method,
-            inside_sanctuary=boundary.covers(point),
-            boundary_uncertain=boundary.boundary.distance(point) < 300,
+            inside_sanctuary=boundary.covers(point) if boundary is not None else False,
+            boundary_uncertain=boundary.boundary.distance(point) < 300
+            if boundary is not None
+            else False,
             heading_deg=round(math.degrees(math.atan2(-axis[0], axis[1])) % 360, 1)
             if reliable
             else None,

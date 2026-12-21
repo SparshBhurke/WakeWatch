@@ -65,6 +65,10 @@ def load_tracks(utc, db=ROOT / "ais.db"):
             "SELECT DISTINCT date(t,'unixepoch'),round(x,2),round(y,2),mmsi FROM points WHERE abs(t-?)>86400",
             (t,),
         ).fetchall()
+    return interpolate_tracks(grouped, t), others
+
+
+def interpolate_tracks(grouped, t):
     valid = []
     for track in grouped.values():
         p = at_time(track, t)
@@ -76,7 +80,7 @@ def load_tracks(utc, db=ROOT / "ais.db"):
                 and track[-1]["t"] >= t + 120
             )
             valid.append(p)
-    return valid, others
+    return valid
 
 
 def assign(cost):
@@ -219,6 +223,10 @@ def classify(features, tracks, history, validated=False):
 
 def run_match(fc, tile, db=ROOT / "ais.db"):
     tracks, history = load_tracks(tile["utc"], db)
+    return attach_matches(fc, tile, tracks, history)
+
+
+def attach_matches(fc, tile, tracks, history):
     classify(fc["features"], tracks, history, validated=tile.get("validated", False))
     w, s, e, n = tile["bounds"]
     fc["ais"] = [

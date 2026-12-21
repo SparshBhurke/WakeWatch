@@ -12,9 +12,9 @@ from .acquire import BUNDLE, CACHE, dump
 def package(weights, stage, publish=False, snapshots=False):
     stage.mkdir(parents=True, exist_ok=True)
     (stage / "src").mkdir(exist_ok=True)
-    for p in ["README.md", "app.py", "requirements.txt"]:
+    for p in ["README.md", "app.py", "requirements.txt", "shoreline.json", "GSHHG-LICENSE.txt"]:
         shutil.copyfile(Path("deployment/huggingface") / p, stage / p)
-    for module in ["__init__", "features", "model", "physics", "inference"]:
+    for module in ["__init__", "features", "model", "physics", "inference", "upload_radar"]:
         shutil.copyfile(Path("src") / (module + ".py"), stage / "src" / (module + ".py"))
     for p in ["sanctuary.geojson", "tiles.json"]:
         shutil.copyfile(BUNDLE / p, stage / p)
@@ -56,6 +56,8 @@ def package(weights, stage, publish=False, snapshots=False):
                     "model.pt",
                     "tiles.json",
                     "sanctuary.geojson",
+                    "shoreline.json",
+                    "GSHHG-LICENSE.txt",
                 ]
                 + ["tiles/" + k + ".npz" for k in ids],
                 commit_message="Publish WakeWatch inference and catalog " + digest[:10],
