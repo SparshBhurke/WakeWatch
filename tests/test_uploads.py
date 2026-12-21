@@ -1,10 +1,12 @@
 """Custom radar and AIS regressions. No hosted calls or file credentials."""
 
+import asyncio
 import base64
 import json
 import time
 from datetime import datetime
 
+import httpx
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
@@ -140,3 +142,36 @@ def test_upload_validation(api, monkeypatch):
     monkeypatch.setattr(main, "MAX_BODY", 64)
     assert api.post("/api/uploads", json=dict(utc=TILE["utc"], radar=radar())).status_code == 413
     assert api.post("/api/uploads", content=b"bad").status_code == 415
+
+
+def test_gradio_upload_protocol(monkeypatch):
+    requests = []
+    body = json.dumps(dict(utc=TILE["utc"], radar=radar(), reports=[FIX]))
+    tile, payload, tracks, count = main.parse_request(body, main.TILES)
+
+    def handle(req):
+        requests.append((req.method, req.url.path))
+        if req.method == "POST":
+            assert json.loads(req.content) == {"data": [payload]}
+            assert json.loads(payload) == radar()
+            return httpx.Response(200, json={"event_id": "abcd"})
+        result = {
+            "type": "FeatureCollection",
+            "tile_id": "upload",
+            "features": [],
+            "bounds": TILE["bounds"],
+            "preview": "UklGRgAAAABXRUJQ",
+        }
+        return httpx.Response(200, text="event: complete\ndata: " + json.dumps([result]) + "\n\n")
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(
+        main.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handle), **kw)
+    )
+    job = {}
+    asyncio.run(main.worker(tile, job, (payload, tracks, count)))
+    assert job["stage"] == "completed"
+    assert requests == [
+        ("POST", "/gradio_api/call/analyze_window"),
+        ("GET", "/gradio_api/call/analyze_window/abcd"),
+    ]

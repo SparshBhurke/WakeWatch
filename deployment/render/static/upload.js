@@ -85,7 +85,8 @@
     $('vhName').textContent = file('vhFile')?.name || 'Choose matching VH';
   };
   $('aisFile').onchange = () => {
-    stop();
+    // Choosing AIS while the TIFF header is being read must not cancel inspection.
+    if (!custom() || meta || !worker) stop();
     $('csvName').textContent = file('aisFile')?.name || 'Choose an AIS CSV';
     $('removeAIS').hidden = !file('aisFile');
   };

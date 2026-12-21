@@ -121,14 +121,15 @@ def test_upload_window_and_ais_in_browser(page, tmp_path):
             f.write(np.full((256, 256), -10 * band, "float32"), band)
     page.click("#openUpload")
     page.set_input_files("#rasterFile", raster)
+    # Selecting a CSV immediately must not cancel the TIFF metadata worker.
+    page.set_input_files(
+        "#aisFile", {"name": "empty.csv", "mimeType": "text/csv", "buffer": b"id,lat,lon\n1,5,6\n"}
+    )
     page.wait_for_selector("#rasterInfo")
     page.click("#windowName")
     page.fill("#windowWidth", "128")
     page.fill("#offsetX", "24")
     page.fill("#acquired", "2024-08-11T14:01:10")
-    page.set_input_files(
-        "#aisFile", {"name": "empty.csv", "mimeType": "text/csv", "buffer": b"id,lat,lon\n1,5,6\n"}
-    )
     page.click("#submitUpload")
     page.wait_for_selector("#uploadError")
     assert "MMSI" in page.inner_text("#uploadError")

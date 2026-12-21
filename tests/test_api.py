@@ -115,4 +115,4 @@ def test_gradio_protocol(monkeypatch, scenario, expected):
     job = {}
     asyncio.run(main.worker(main.TILES[KEY], job))
     assert expected in job.get("error", job["stage"])
-    assert len(posts) == 1
+    assert posts == ["/gradio_api/call/predict"]

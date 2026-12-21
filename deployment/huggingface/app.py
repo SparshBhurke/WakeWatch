@@ -14,24 +14,35 @@ engine = Engine(ROOT, ROOT / "model.pt", "cuda" if torch.cuda.is_available() els
 
 
 @spaces.GPU(duration=25)
-def predict(tile_id):
-    if tile_id not in engine.tiles:
-        raise gr.Error("Unknown tile")
+def gpu_predict(tile_id):
     return engine.predict(tile_id)
 
 
 @lru_cache(maxsize=1)
-def window_engine():
-    # A bounded window fits the host CPU and does not consume the catalog's GPU quota.
+def cpu_engine():
+    if engine.device == "cpu":
+        return engine
     torch.set_num_threads(2)
     return Engine(ROOT, ROOT / "model.pt", "cpu")
+
+
+def predict(tile_id):
+    if tile_id not in engine.tiles:
+        raise gr.Error("Unknown tile")
+    # Keep the same Gradio job if the GPU allocator declines the request.
+    try:
+        result = gpu_predict(tile_id)
+    except Exception as exc:
+        print("GPU inference unavailable, using CPU:", type(exc).__name__, flush=True)
+        return {**cpu_engine().predict(tile_id), "device": "cpu"}
+    return {**result, "device": engine.device}
 
 
 def analyze_window(payload):
     if not isinstance(payload, str) or len(payload) > 5_600_000:
         return {"error": "Choose a smaller radar window."}
     try:
-        return predict_window(window_engine(), json.loads(payload))
+        return predict_window(cpu_engine(), json.loads(payload))
     except (ValueError, TypeError, OverflowError, KeyError):
         return {
             "error": "Check the projection, 5–20 m spacing and valid water pixels. Use a window under 15 km."

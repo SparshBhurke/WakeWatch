@@ -536,7 +536,7 @@ async function run(upload = null) {
   closePanel();
   const key = ++runID, start = Date.now();
   setLoading(true);
-  let phase = 'Connecting to inference service';
+  let phase = upload?.catalog_id ? 'Cross-checking AIS tracks' : 'Connecting to inference service';
   const tick = () => notify(phase+' · '+Math.floor((Date.now()-start)/1000)+' s');
   const timer = setInterval(tick,1000);
   const timeout = new AbortController();
@@ -570,7 +570,7 @@ async function run(upload = null) {
         return;
       }
       if (data.stage === 'failed') throw Error(data.error);
-      phase = ({connecting:'Connecting to inference service',queued:upload?.radar ? 'Analyzing radar window' : 'Waiting for GPU',analyzing:'Analyzing satellite imagery',matching:'Cross-checking AIS tracks'})[data.stage] || phase;
+      phase = ({connecting:'Connecting to inference service',queued:upload?.radar ? 'Analyzing radar window' : 'Waiting for inference',analyzing:'Analyzing satellite imagery',matching:'Cross-checking AIS tracks'})[data.stage] || phase;
       tick();
     }
   } catch (e) {
