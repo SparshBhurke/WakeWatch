@@ -10,9 +10,37 @@ from deployment.render.app import main
 KEY = "20240811T14_0"
 
 
+def test_project_and_dashboard():
+    with TestClient(main.app) as c:
+        home = c.get("/")
+        assert home.status_code == 200
+        assert 'href="/dashboard"' in home.text
+        assert 'href="/dashboard?tile=' + KEY + '"' in home.text
+        dashboard = c.get("/dashboard", params={"tile": KEY})
+        assert dashboard.status_code == 200
+        assert 'id="map"' in dashboard.text and 'href="/"' in dashboard.text
+        for asset in ("project.css", "project.js", "ocean.webp"):
+            assert c.get("/static/" + asset).status_code == 200
+        for crop in ("20230606T14_0", "20241010T01_0", "20230606T14_1"):
+            for ext in ("webp", "png"):
+                assert c.get(f"/static/examples/{crop}.{ext}").status_code == 200
+        result = c.get(f"/api/tiles/{KEY}/saved").json()
+        properties = result["features"][0]["properties"]
+        assert f"{properties['wake_length_m']:,} m" in home.text
+        assert f"{properties['ais_distance_m']} m" in home.text
+
+
+def test_walkthrough_seeking():
+    with TestClient(main.app) as c:
+        chunk = c.get("/demo.mp4", headers={"Range": "bytes=0-31"})
+        assert chunk.status_code == 206
+        assert chunk.headers["content-type"] == "video/mp4"
+        assert chunk.headers["content-range"].startswith("bytes 0-31/")
+        assert len(chunk.content) == 32 and b"ftyp" in chunk.content
+
+
 def test_catalog():
     with TestClient(main.app) as c:
-        assert c.get("/").status_code == 200
         assert c.get("/health").json()["ok"]
         assert len(c.get("/api/tiles").json()) == 20
         assert c.get("/api/tiles/" + KEY + "/saved").json()["mode"] == "saved"

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07151e">
+  <meta name="description" content="Explore how WakeWatch compares ship wakes in Sentinel-1 satellite radar with historical AIS tracks around California’s Channel Islands.">
+  <meta property="og:title" content="WakeWatch — Detecting dark vessels from space">
+  <meta property="og:description" content="Follow a ship wake from satellite radar to an AIS track in the Santa Barbara Channel, then explore the model’s results on 62 held-out patches.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://wakewatch-sar.onrender.com/">
+  <meta property="og:image" content="https://wakewatch-sar.onrender.com/static/ocean.webp">
+  <meta property="og:image:alt" content="Illustration of a container ship and its wake seen from above">
+  <title>WakeWatch — Detecting dark vessels from space</title>
+  <link rel="icon" href="/static/brand.svg">
+  <link rel="preload" href="/static/vendor/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/project.css">
+  <script src="/static/project.js" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .6a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.17c-3.23.7-3.91-1.36-3.91-1.36-.52-1.35-1.29-1.71-1.29-1.71-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.73 1.26 3.39.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.2-3.12-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.19 1.19a11.05 11.05 0 0 1 5.8 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.78.12 3.07a4.5 4.5 0 0 1 1.2 3.12c0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.06.79 2.14v3.21c0 .31.21.67.8.55A11.6 11.6 0 0 0 12 .6Z"/></symbol>
+  <symbol id="satellite" viewBox="0 0 24 24"><path d="m8 9 4-4 7 7-4 4zM10 7 5 2 2 5l5 5m10 4 5 5-3 3-5-5m-3-5-3 3m-6-3a10 10 0 0 0 10 10m-6-10a6 6 0 0 0 6 6"/></symbol>
+  <symbol id="waves" viewBox="0 0 24 24"><path d="M2 6q2.5-3 5 0t5 0 5 0 5 0M2 12q2.5-3 5 0t5 0 5 0 5 0M2 18q2.5-3 5 0t5 0 5 0 5 0"/></symbol>
+  <symbol id="radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8 8a5.65 5.65 0 0 0 0 8m8-8a5.65 5.65 0 0 1 0 8M5 5a9.9 9.9 0 0 0 0 14M19 5a9.9 9.9 0 0 1 0 14"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5zM14 2v5h5M9 12h6m-6 5h5"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18"/></symbol>
+</svg>
+<a class="skip" href="#overview">Skip to content</a>
+<header id="masthead">
+  <div class="wrap top">
+    <a class="brand" href="#overview" aria-label="WakeWatch home"><img src="/static/brand.svg" alt="">Wake<span>Watch</span></a>
+    <nav id="navigation" aria-label="Main">
+      <a href="#overview" aria-current="location">Overview</a>
+      <a href="#method">How it works</a>
+      <a href="#results">Results</a>
+      <a href="#resources">Resources</a>
+    </nav>
+    <a class="github button" href="https://github.com/SparshBhurke/WakeWatch" target="_blank" rel="noopener"><svg><use href="#github"/></svg>GitHub<svg><use href="#external"/></svg></a>
+    <button class="menu" type="button" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</header>
+<main>
+  <section id="overview" aria-labelledby="headline">
+    <div class="hero">
+      <div class="ocean" aria-hidden="true">
+        <img src="/static/ocean.webp" fetchpriority="high" width="1902" height="827" alt="">
+        <svg viewBox="0 0 1902 827" class="instruments">
+          <g class="frame"><path d="M1178 213v-53h53m491 0h53v53m0 285v53h-53m-491 0h-53v-53"/></g>
+          <g class="tag">
+            <path d="M1313 363 1151 241h-96"/>
+            <circle cx="1313" cy="363" r="14"/><circle class="light" cx="1313" cy="363" r="5"/>
+            <text x="1055" y="225">VESSEL</text>
+          </g>
+          <g class="tag">
+            <path d="M1042 573 1185 680h111"/>
+            <circle cx="1042" cy="573" r="14"/><circle class="light" cx="1042" cy="573" r="5"/>
+            <text x="1314" y="687">WAKE SIGNATURE</text>
+          </g>
+        </svg>
+      </div>
+      <div class="wrap hero-inner">
+        <div class="intro">
+          <div class="eyebrow"><span></span> Maritime domain awareness</div>
+          <h1 id="headline">Detecting dark<br>vessels <em>from space.</em></h1>
+          <p>WakeWatch traces ship wakes in Sentinel‑1 radar imagery and checks them against historical AIS broadcasts to find vessels missing from the record.</p>
+          <div class="actions">
+            <a class="button primary" href="/dashboard">Launch dashboard <svg><use href="#external"/></svg></a>
+            <button class="button secondary" type="button" id="play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5Z" fill="currentColor" stroke-width=".7"/></svg>Watch demo <small>2:00</small></button>
+          </div>
+        </div>
+        <div class="place"><svg><use href="#pin"/></svg>Channel Islands, California <span></span>2022–2024</div>
+      </div>
+    </div>
+    <div class="metrics">
+      <dl class="wrap">
+        <div><dt><svg><use href="#satellite"/></svg>Scenes surveyed</dt><dd>169</dd></div>
+        <div><dt><svg><use href="#layers"/></svg>Patches retained</dt><dd>309</dd></div>
+        <div><dt><svg><use href="#waves"/></svg>Wake-positive patches</dt><dd>60</dd></div>
+        <div><dt><svg><use href="#radio"/></svg>AIS observations</dt><dd>8,676</dd></div>
+      </dl>
+    </div>
+  </section>
+  <section id="method" class="block wrap">
+    <div class="eyebrow"><span></span>How it works</div>
+    <h2>From a wake to a vessel track</h2>
+    <div class="split method-grid">
+      <div class="pipeline">
+        <p class="lead">A ship can leave a visible trail even when its radio signal is missing. Follow one recorded passage through the Santa Barbara Channel.</p>
+        <div class="steps">
+          <button type="button" aria-expanded="false" aria-controls="radar-text"><b>01</b>Image the ocean<span></span></button>
+          <p id="radar-text" hidden>Sentinel-1 uses synthetic aperture radar (SAR) to measure surface roughness. In this scene, look for a trail running from the upper left toward the bright ship.</p>
+          <button type="button" aria-expanded="true" aria-controls="wake-text"><b>02</b>Trace the wake<span></span></button>
+          <p id="wake-text">A U-Net outlines the disturbance in the water. The cyan outline shows a 3,977 m wake predicted by the dashboard model. Its estimated origin gives us a position to check.</p>
+          <button type="button" aria-expanded="false" aria-controls="ais-text"><b>03</b>Check the AIS signal<span></span></button>
+          <p id="ais-text" hidden>The Automatic Identification System (AIS) broadcasts vessel positions. At the radar acquisition time, one compatible track passed 201 m from the estimated wake origin.</p>
+        </div>
+        <a class="text-link" href="/dashboard?tile=20240811T14_0">Inspect this scene <svg><use href="#arrow"/></svg></a>
+      </div>
+      <figure class="radar frame-box">
+        <div class="frame-head"><span><svg><use href="#satellite"/></svg>Sentinel-1A</span><span>11 Aug 2024 · 14:01 UTC</span></div>
+        <div class="scene" id="scene" data-step="1">
+          <img src="/preview/20240811T14_0.webp" loading="lazy" alt="Radar returns in the Santa Barbara Channel">
+          <svg viewBox="0 0 1000 1000" id="geometry" role="img" aria-label="Recorded wake outline and AIS comparison"></svg>
+        </div>
+        <figcaption><span id="layer-name" aria-live="polite">Wake segmentation</span><span>Saved run · v1</span></figcaption>
+      </figure>
+    </div>
+    <aside><svg><use href="#target"/></svg><p><strong>What does “dark” mean?</strong> A vessel may be missing from the AIS record because of reception gaps, equipment failure or a reporting exemption. An unmatched wake alone cannot establish intent or illegal fishing.</p></aside>
+  </section>
+  <section id="results" class="results block">
+    <div class="wrap">
+      <div class="eyebrow"><span></span>Research results</div>
+      <h2>How well does the model work?</h2>
+      <div class="split results-grid">
+        <div>
+          <p class="lead">On 62 patches from 18 dates held out of training, the retrained model found 6 of 13 labeled wakes. Both models fell short of the project targets.</p>
+          <div class="switch" role="group" aria-label="Choose a model for the same test set">
+            <button type="button" aria-pressed="true" data-model="v2">Retrained v2</button>
+            <button type="button" aria-pressed="false" data-model="v1">Original v1</button>
+          </div>
+          <div class="scores" aria-live="polite">
+            <div class="score"><p>Wake Dice <strong>0.297</strong></p><div class="track" style="--value:29.7%;--goal:60%"></div><small>Target 0.60</small></div>
+            <div class="score"><p>Event precision <strong>0.240</strong></p><div class="track" style="--value:24%;--goal:75%"></div><small>Target 0.75</small></div>
+            <p id="interpret">Dice measures how closely the predicted pixels overlap the labeled wakes. Of 25 wakes predicted by v2, 6 matched a labeled wake, giving 24% event precision.</p>
+          </div>
+          <a class="text-link" href="https://github.com/SparshBhurke/WakeWatch/tree/main/reports/channel-v2" target="_blank" rel="noopener">Read the evaluation <svg><use href="#external"/></svg></a>
+        </div>
+        <figure class="frame-box example">
+          <div class="frame-head"><span>V2 test examples</span><label><input type="checkbox" id="show-labels" checked> Show masks</label></div>
+          <div class="chip">
+            <img id="sample" loading="lazy" src="/static/examples/20230606T14_0.webp" alt="Sentinel-1 test patch, June 6, 2023">
+            <img id="mask" loading="lazy" src="/static/examples/20230606T14_0.png" alt="Wake reference and model prediction">
+            <span id="example-date">06 Jun 2023</span>
+          </div>
+          <div class="legend"><span>Reference</span><span>Prediction</span><span>Overlap</span></div>
+          <div class="cases" role="group" aria-label="Select a held-out example">
+            <button type="button" aria-pressed="true">Detection</button>
+            <button type="button" aria-pressed="false">Missed wake</button>
+            <button type="button" aria-pressed="false">False alarm</button>
+          </div>
+          <figcaption id="case-note" aria-live="polite">The model captured most of the visible trail. Dice was 0.77 for this patch.</figcaption>
+        </figure>
+      </div>
+      <p class="footnote">The AI-assisted reference outlines await independent review. The v2 model lost accuracy on the public benchmark, so the dashboard still runs v1 on 20 historical tiles. Dark-vessel alerts remain disabled.</p>
+    </div>
+  </section>
+  <section id="resources" class="block wrap">
+    <div class="eyebrow"><span></span>Resources</div>
+    <h2>Explore the research</h2>
+    <div class="resources">
+      <a href="https://github.com/SparshBhurke/WakeWatch" target="_blank" rel="noopener"><svg><use href="#github"/></svg><strong>Source code</strong><small>GitHub repository</small><svg><use href="#external"/></svg></a>
+      <a href="https://github.com/SparshBhurke/WakeWatch/blob/main/notebooks/05_channel_islands_2022_2024.ipynb" target="_blank" rel="noopener"><svg><use href="#code"/></svg><strong>Training notebook</strong><small>Reproduce the v2 study</small><svg><use href="#external"/></svg></a>
+      <a href="https://github.com/SparshBhurke/WakeWatch/blob/main/reports/channel-v2/METHODS.md" target="_blank" rel="noopener"><svg><use href="#book"/></svg><strong>Research methods</strong><small>Data, labels and evaluation</small><svg><use href="#external"/></svg></a>
+      <a href="https://huggingface.co/spaces/SparshBhurke/wakewatch" target="_blank" rel="noopener"><svg><use href="#layers"/></svg><strong>Inference API</strong><small>Hugging Face Space · v1</small><svg><use href="#external"/></svg></a>
+    </div>
+    <p class="footnote">Contains modified Copernicus Sentinel data (2022–2024) via <a href="https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc">Microsoft Planetary Computer</a>. The 8,676 AIS observations come from five days of <a href="https://coast.noaa.gov/accessais/">NOAA MarineCadastre</a> records in 2024. Training includes <a href="https://doi.org/10.5281/zenodo.18391027">UEIKAP</a> by Mazzeo et al. The opening ship image is an AI-generated illustration.</p>
+  </section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#overview"><img src="/static/brand.svg" alt="">Wake<span>Watch</span></a><span>Research project by Sparsh Bhurke</span><a href="/dashboard">Launch dashboard <svg><use href="#external"/></svg></a></div></footer>
+<dialog id="demo" aria-labelledby="video-heading">
+  <div class="frame-head"><strong id="video-heading">WakeWatch dashboard walkthrough</strong><button type="button" aria-label="Close video"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <video preload="none" playsinline controls src="/demo.mp4" aria-label="Two-minute silent walkthrough with on-screen explanations"></video>
+</dialog>
+</body>
+</html>

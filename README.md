@@ -2,7 +2,7 @@
 
 Sentinel-1 wake segmentation and historical AIS association around the Channel Islands National Marine Sanctuary. This research demo runs a U-Net on archived radar tiles, fits wake geometry and matches interpolated vessel tracks. A missing association cannot establish intentional AIS shutdown, fishing, or a violation.
 
-[Open the live map](https://wakewatch-sar.onrender.com) · [Two-minute video](reports/WakeWatch.mp4) · [Inference Space](https://huggingface.co/spaces/SparshBhurke/wakewatch) · [Model card](reports/MODEL_CARD.md) · [Technical report](reports/REPORT.md)
+[Project website](https://wakewatch-sar.onrender.com/) · [Open the live map](https://wakewatch-sar.onrender.com/dashboard) · [Two-minute video](reports/WakeWatch.mp4) · [Inference Space](https://huggingface.co/spaces/SparshBhurke/wakewatch) · [Model card](reports/MODEL_CARD.md) · [Technical report](reports/REPORT.md)
 
 ![WakeWatch showing an August 2024 radar tile, wake outline and AIS evidence](reports/dashboard.png)
 
@@ -27,7 +27,9 @@ python -m pip install -r deployment/render/requirements.txt
 python -m uvicorn deployment.render.app.main:app --host 127.0.0.1 --port 8000 --workers 1
 ```
 
-Open [localhost:8000](http://127.0.0.1:8000). The initial August 11 example is a saved prediction. **Run inference** submits the selected tile ID to the public Space. Saved predictions, image previews, the contextual chart, map controls and SQLite AIS windows work offline. A saved result is always identified as such.
+Open the [project website](http://127.0.0.1:8000/) or go straight to the [dashboard](http://127.0.0.1:8000/dashboard). The initial August 11 example is a saved prediction. **Run inference** submits the selected tile ID to the public Space. Saved predictions, image previews, the contextual chart, map controls and SQLite AIS windows work offline. A saved result is always identified as such.
+
+The project page uses the saved August 11 GeoJSON and three v2 examples from the held-out set. Regenerate the latter with `python -m src.site_assets` after reproducing the [local evaluation](reports/channel-v2/METHODS.md). The opening ship illustration is AI-generated. All radar examples come from Sentinel-1.
 
 ## Architecture
 

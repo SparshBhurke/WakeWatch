@@ -3,7 +3,7 @@
 :root{--canvas:#07121b;--panel:#0d1b28;--raised:#132636;--line:#233644;--muted:#92aabc;--dim:#7292a8;--white:#edf6fe;--cyan:#4ce0d4;--mint:#5ee6ad;--amber:#ffbd62;--red:#ff7180;--gray:#99acc0;--mono:Plex,monospace;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--white);font:500 14px Manrope,sans-serif}header,.brand,.location,.online,button,h2,.titleline,.modalhead,.layers label,.disclaimer,.hud,.mapname,.result .line{display:flex;align-items:center}
 header{height:70px;padding:0 24px;gap:14px;background:#0a1722;border-bottom:1px solid var(--line)}
-.brand{font-size:23px;letter-spacing:-1px;font-weight:800}.brand img{width:38px;margin-right:10px}.brand span{color:var(--cyan)}
+.brand{color:var(--white);text-decoration:none;font-size:23px;letter-spacing:-1px;font-weight:800}.brand img{width:38px;margin-right:10px}.brand span{color:var(--cyan)}
 .location{margin-left:18px;border-left:1px solid var(--line);padding:5px 0 5px 26px;gap:10px;font-weight:700}.location span{color:#40586a}.location small{font-size:13px;font-weight:500;color:var(--muted)}
 i{display:inline-flex;flex-shrink:0}i svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 .online{gap:8px;font-size:12px;color:var(--muted);margin-left:auto;margin-right:6px}.online b,.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px #5ee6ad44}

@@ -55,8 +55,18 @@ def check(tile_id):
 
 
 @app.get("/")
+def project():
+    return FileResponse(STATIC / "project.html")
+
+
+@app.get("/dashboard")
 def index():
     return FileResponse(STATIC / "index.html")
+
+
+@app.get("/demo.mp4")
+def walkthrough():
+    return FileResponse(ROOT.parents[1] / "reports" / "WakeWatch.mp4", media_type="video/mp4")
 
 
 @app.get("/health")

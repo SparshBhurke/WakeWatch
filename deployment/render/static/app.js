@@ -214,5 +214,6 @@ window.addEventListener('resize',()=>{map.invalidateSize();fit()});
  tiles=data;
  L.imageOverlay('/preview/chart.webp',bounds(chart),{zIndex:1}).addTo(map);
  zone=L.geoJSON(boundary,{style:{color:'#b5a6ff',weight:2,dashArray:'8 6',fillOpacity:.055},interactive:false});
- await change(tiles.find(t=>t.id==='20240811T14_0')||tiles[0],true);
+ const requested=new URLSearchParams(location.search).get('tile');
+ await change(tiles.find(t=>t.id===requested)||tiles.find(t=>t.id==='20240811T14_0')||tiles[0],true);
 })().catch(e=>{$('api').textContent='Connection lost';notify(e.message,true)});
