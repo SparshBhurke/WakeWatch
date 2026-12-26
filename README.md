@@ -21,14 +21,20 @@ The [2022–2024 study](reports/channel-v2/README.md) compares the release and a
 
 ## Analyze your own files
 
-1. Open [Upload data on the dashboard](https://wakewatch-sar.onrender.com/dashboard) and choose **My GeoTIFF**. Use calibrated, terrain-corrected Sentinel-1 backscatter. Supply a multiband GeoTIFF and choose the VV and VH bands, or select single-band VV followed by aligned VH. Use north-up WGS84 UTM, EPSG:4326 or EPSG:3857. Screenshots, raw SAFE products and single-polarization data lack the required inputs.
+1. Open [Upload data on the dashboard](https://wakewatch-sar.onrender.com/dashboard) and choose **My GeoTIFF**. Supply calibrated, north-up Sentinel-1 VV in WGS84 UTM, EPSG:4326 or EPSG:3857. VH is optional. Choose a second band or an aligned single-band VH file. For Copernicus Browser use Analytical, Raw VV and VH, Float32, 10 m, then **Copernicus Raw** and **Linear power**. Avoid rendered images, RGB composites and unprocessed SAFE measurements.
 2. Enter the acquisition time in UTC, ideally at the center of the selected area. Choose **Decibels (dB)** or **Linear power** and the orbit if known. Target 10 m pixels. The Space accepts approximately 5–20 m sampling, resamples to 10 m and limits each projected dimension to 1,536 pixels. The browser reads one 128–1,024 pixel window per side. For a larger scene adjust the zero-based column and row offsets to select your area. Re-run on another window to move across the scene.
 3. Add an optional comma-separated UTF-8 CSV. Use `MMSI,BaseDateTime,LAT,LON` plus optional `SOG,COG,Length` in knots, degrees and metres. Keep MMSI as nine digits, including leading zeros. Use ISO times with an explicit offset or UTC. Include reports on both sides of the acquisition with a gap of at most five minutes. The browser retains at most 20,000 valid reports within ±5 minutes. Use a regional extract for busy areas.
 4. Choose **Analyze upload**. Review the wake outlines, AIS positions and evidence, then select **Export GeoJSON**. No AIS file means radar-only results with no archive matches. The app uses no historical traffic baseline for user files and keeps dark-candidate flags off. Outside the Channel Islands pilot area the shoreline mask is unavailable. Select open water there. The speed and size fields remain unavailable without supporting measurements.
 
 To try CSV matching alone, open the [August 11 scene](https://wakewatch-sar.onrender.com/dashboard?tile=20240811T14_0), download the [example AIS CSV](deployment/render/static/ais-example.csv) and choose **Upload data → Archive tile + my AIS**. This reuses the saved wake polygons and recalculates associations exclusively from your reports. The sample contains ten NOAA MarineCadastre fixes for one vessel and produces an offset near 201 m.
 
-**Data flow.** A browser worker uses GeoTIFF.js 3.0.5 and Papa Parse 5.7.2, bundled with their MIT licenses in `deployment/render/static/vendor`. Original files stay in the browser. Render receives the selected VV/VH samples at 0.01 dB precision, the grid, orbit, UTC time and the filtered AIS fields. It forwards only the radar samples, grid and orbit to the Hugging Face Space. The Space uses the same U-Net v1 weights on CPU for uploads. Catalog inference uses ZeroGPU and falls back to the Space CPU if the GPU call fails. Render processes uploads in memory, marks job results as non-cacheable and clears them after five minutes or earlier on restart or eviction. Keep the dashboard tab open during processing. Results remain in the tab until you leave the scene. Use only data you can share with these services.
+**Data flow.** A browser worker uses GeoTIFF.js 3.0.5 and Papa Parse 5.7.2, bundled with their MIT licenses in `deployment/render/static/vendor`. Original files stay in the browser. Render receives radar samples at 0.01 dB precision with separate missing values per band, grid, product, orbit, UTC time and filtered AIS fields. Only radar, grid, product and orbit go to the Space. Uploads use CPU. Catalog inference uses ZeroGPU with CPU fallback. Render processes uploads in memory, marks job results as non-cacheable and clears them after five minutes or earlier on restart or eviction. Keep the tab open. Use only data you can share with these services.
+
+### Mumbai VV fallback
+
+**Input quality & scores** reports source band coverage, excluded grid fraction, scaling and rejected shapes. **Show wake heatmap** displays uncalibrated network scores before geometry checks. Exported GeoJSON contains diagnostics and accepted features only. A high pixel score alone cannot identify a vessel.
+
+The experimental [Mumbai VV model](reports/MUMBAI.md) runs when VH is missing, sparse or below the training range. Its provisional held-out Dice was 0.347 and event precision was 0.143. The archive and healthy standard dual-band uploads retain the original model. The product selector controls scaling and the suggested input units. Check the units against your export.
 
 ## Run the map locally
 
@@ -95,6 +101,7 @@ python -m src.acquire --days 2024-07-18 2024-08-11 2024-09-04 2024-11-27 2024-12
 python -m src.chart
 python -m src.prepare --demo
 python -m src.metadata
+python -m src.reproduce vv
 python -m src.package data/training/release.pt --snapshots
 python -m src.audit
 ```

@@ -37,15 +37,14 @@ async function readRadar(options) {
       Math.min(width,height)<128 || Math.max(width,height)>1024 ||
       x+width>meta.width || y+height>meta.height)
     throw Error('Choose a window inside the source image, 128–1,024 pixels on each side.');
-  let vhImage=image;
-  if (meta.bands===1) {
-    if (!options.vhFile) throw Error('Add the corresponding single-band VH GeoTIFF.');
+  let vhImage=meta.bands===1 || options.vh===-1 ? null : image;
+  if (meta.bands===1 && options.vhFile) {
     const second = await inspect(options.vhFile);
     if (second.meta.bands!==1 || second.meta.epsg!==meta.epsg || meta.width!==second.meta.width ||
         meta.height!==second.meta.height || meta.bounds.some((v,i)=>Math.abs(v-second.meta.bounds[i])>1e-7))
       throw Error('The VV and VH files must use the same grid, resolution and extent.');
     vhImage=second.image;
-  } else if (options.vv===options.vh) {
+  } else if (meta.bands>1 && options.vv===options.vh) {
     throw Error('Select different bands for VV and VH.');
   }
   const window=[x,y,x+width,y+height];
@@ -53,39 +52,44 @@ async function readRadar(options) {
     try { return await img.readRasters({window,samples,interleave:false}); }
     catch { throw Error('Unable to decode pixels. Try an uncompressed, LZW or Deflate GeoTIFF.'); }
   };
-  const [vv,vh] = meta.bands===1
+  const [vv,vh] = !vhImage ? await read(image,[options.vv]) : meta.bands===1
     ? [(await read(image,[0]))[0],(await read(vhImage,[0]))[0]]
     : await read(image,[options.vv,options.vh]);
   const [w,s,e,n]=meta.bounds;
   const dx=(e-w)/meta.width, dy=(n-s)/meta.height;
   const bounds=[w+dx*x,n-dy*(y+height),w+dx*(x+width),n-dy*y];
-  const nodata=[image.getGDALNoData(),vhImage.getGDALNoData()];
+  const nodata=[image.getGDALNoData(),vhImage?.getGDALNoData()];
   const size=width*height;
   const pixels=new Uint8Array(size*4);
   const packed=new DataView(pixels.buffer);
-  let usable=0, negative=0, different=0;
+  let usable=0, negative=0, paired=0, different=0;
   for (let i=0;i<size;i++) {
-    let a=vv[i], b=vh[i];
-    const missing=a===nodata[0] || b===nodata[1] || (a===0 && b===0);
+    let a=vv[i], b=vh?.[i];
+    const blank=a===0 && b===0;
+    const missingVV=a===nodata[0] || blank, missingVH=b===nodata[1] || blank;
     if (options.units==='linear') {
       a=10*Math.log10(a);
       b=10*Math.log10(b);
     }
-    const valid=!missing && a > -75 && a < 60 && b > -75 && b < 60;
-    if (valid) {
+    const validVV=!missingVV && a > -75 && a < 60;
+    const validVH=!missingVH && b > -75 && b < 60;
+    if (validVV) {
       usable++;
-      if (b<0) negative++;
-      if (a!==b) different++;
+      if (a<0) negative++;
+      if (validVH) {
+        paired++;
+        if (a!==b) different++;
+      }
     }
-    packed.setInt16(i*2,valid ? Math.round(a*100) : -10000,true);
-    packed.setInt16((size+i)*2,valid ? Math.round(b*100) : -10000,true);
+    packed.setInt16(i*2,validVV ? Math.round(a*100) : -10000,true);
+    packed.setInt16((size+i)*2,validVH ? Math.round(b*100) : -10000,true);
   }
   if (usable<size*.1 || negative<usable*.1)
     throw Error('Too few valid backscatter values. Check dB vs linear power, band order and nodata.');
-  if (!different) throw Error('The selected bands are identical. Supply both VV and VH.');
+  if (paired && !different) throw Error('The selected bands are identical. Select a different VH band or use VV only.');
   const parts=[];
   for (let i=0;i<pixels.length;i+=24576) parts.push(btoa(String.fromCharCode(...pixels.subarray(i,i+24576))));
-  return {width,height,bounds,epsg:meta.epsg,orbit,pixels:parts.join('')};
+  return {width,height,bounds,epsg:meta.epsg,orbit,product:options.product,pixels:parts.join('')};
 }
 
 function seconds(value) {

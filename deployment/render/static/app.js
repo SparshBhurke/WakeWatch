@@ -65,7 +65,7 @@ L.control.scale({position:'bottomright',imperial:false,maxWidth:92}).addTo(map);
 L.control.attribution({prefix:false}).addAttribution('Copernicus Sentinel 2024 · NOAA · GSHHG · Leaflet').addTo(map);
 const wakes = L.layerGroup(), ships = L.layerGroup();
 let tiles = [], tile, result, sar, zone, active = -1, runID = 0, loading = false, view = 'analysis';
-let archiveTile, uploadRequest;
+let archiveTile, uploadRequest, heat;
 const regionalBounds = map.options.maxBounds;
 const viewport = document.querySelector('.viewport');
 
@@ -167,10 +167,14 @@ function clipLayers() {
 function layers() {
   if (!tile) return;
   const radarOnly = view === 'radar';
-  for (const [name,layer] of Object.entries({SAR:sar,Wake:wakes,AIS:ships,Zone:zone})) {
+  for (const [name,layer] of Object.entries({SAR:sar,Heat:heat,Wake:wakes,AIS:ships,Zone:zone})) {
     const visible = radarOnly ? name === 'SAR' : $('show'+name).checked;
     if (layer) visible ? layer.addTo(map) : layer.removeFrom(map);
   }
+  const hot = !!heat && !radarOnly && $('showHeat').checked;
+  $('heatLegend').hidden = !hot;
+  $('heatAction').textContent = hot ? 'Hide wake heatmap' : 'Show wake heatmap';
+  $('heatAction').setAttribute('aria-pressed',String(hot));
   const value = Number($('opacity').value);
   sar.setOpacity(radarOnly ? 1 : value/100);
   $('opacity').disabled = !$('showSAR').checked;
@@ -202,7 +206,7 @@ function dragSplit(e) {
 rail.onpointerdown = e => {rail.setPointerCapture(e.pointerId);dragSplit(e)};
 rail.onpointermove = e => {if (rail.hasPointerCapture(e.pointerId)) dragSplit(e)};
 $('reset').onclick = () => {
-  all('#layers input[type=checkbox]').forEach(input => input.checked = true);
+  all('#layers input[type=checkbox]').forEach(input => input.checked = input.id !== 'showHeat');
   $('opacity').value = 100;
   $('split').value = 40;
   setView('analysis');
@@ -320,7 +324,12 @@ function detail() {
   if (active < 0) {
     const empty = make('div','','sideblock empty');
     empty.append(icon('scan'),make('h3',result?'No wakes detected':'No results yet'));
-    empty.append(make('p',result?'No trail passed the model and geometry checks. Vessels may still be present.':'Run inference or load the saved result for this scene.'));
+    const q = result?.quality;
+    const reason = q?.rejected?.origin
+      ? 'A trail lacked a reliable vessel origin and enough independent evidence. Check the heatmap for possible streaks.'
+      : q?.above_threshold===0 ? 'All pixel scores were below the model cutoff.'
+      : 'No trail passed the model and geometry checks. Vessels may still be present.';
+    empty.append(make('p',result?reason:'Run inference or load the saved result for this scene.'));
     if (result) {
       const total = result.ais.length;
       empty.append(make('p',result.ais_available ? total+' AIS position'+(total===1?'':'s')+' in the tile.' : 'AIS data unavailable for this acquisition.'));
@@ -407,8 +416,56 @@ function select(idx, pan = false) {
   }
   detail();
 }
+$('heatAction').onclick = () => {
+  $('showHeat').checked = view === 'radar' || !$('showHeat').checked;
+  setView(view === 'radar' ? 'analysis' : view);
+  if (mobile.matches) closePanel();
+};
+function showQuality(data) {
+  heat?.remove();
+  heat = null;
+  const q = data?.quality;
+  $('heatControl').hidden = $('heatAction').hidden = !data?.heatmap;
+  $('showHeat').checked = false;
+  $('inputQuality').hidden = !q;
+  $('modelName').textContent = q && q.reason !== 'dual' ? 'Mumbai VV v1' : 'U-Net v1';
+  if (data?.heatmap) {
+    heat = L.imageOverlay('data:image/webp;base64,'+data.heatmap,bounds(data.bounds),
+      {className:'wake-heat',interactive:false,zIndex:0});
+    delete data.heatmap;
+  }
+  layers();
+  if (!q) return;
+  const pct = fraction => (100*fraction).toFixed(2)+'%';
+  const reasons = {missing_vh:'No usable VH',sparse_vh:'VH coverage below 90%',weak_vh:'VH below the training range',dual:'VV + VH'};
+  $('bandMode').textContent = q.reason==='dual' ? 'Dual polarization · U-Net v1' : 'VV only · Experimental';
+  $('qualitySummary').textContent = reasons[q.reason]+' · '+pct(q.analyzed_pixels/q.grid_pixels)+' of the grid analyzed.';
+  const rows = [
+    ['Product',({rtc:'Planetary RTC',auto:'Auto',copernicus:'Copernicus Raw',gee:'Earth Engine GRD'})[q.product]],
+    ['Source VV usable',pct(q.vv_pixels/q.pixels)],
+    ['Source VH usable',pct(q.vh_pixels/q.pixels)],
+    ['Both bands usable',pct(q.paired_pixels/q.pixels)],
+    ['VH below training floor',q.vh_below_floor_fraction == null ? 'N/A' : pct(q.vh_below_floor_fraction)],
+    ['Grid excluded',pct(1-q.analyzed_pixels/q.grid_pixels)],
+    ['VH median fills',q.vh_filled_pixels.toLocaleString()],
+    ['Scaling',q.normalization==='dual_release'?'Release':'Window 1–99%'],
+    ['Peak pixel score',q.peak_score.toFixed(3)],
+    ['Cutoff',data.threshold.toFixed(2)],
+    ['Pixels at cutoff or above',q.above_threshold.toLocaleString()]
+  ];
+  const reasonsRejected = {small:'Small patches',short:'Short trails',shape:'Broad patches',line:'No consistent line',
+    origin:'Weak origin evidence',contrast:'Weak contrast',edge:'Origin off grid',polygon:'Invalid outline'};
+  if (q.components != null) rows.push(['Connected patches',q.components]);
+  for (const [key,n] of Object.entries(q.rejected||{})) rows.push([reasonsRejected[key]+' rejected',n]);
+  $('qualityStats').replaceChildren(...rows.map(([key,value]) => {
+    const row = make('div');
+    row.append(make('span',key),make('b',value));
+    return row;
+  }),make('p','Scores are uncalibrated. Polygons also require a plausible trail shape.'));
+}
 function show(data) {
   result = data;
+  showQuality(data);
   const features = data?.features || [];
   $('export').disabled = !data;
   $('mode').textContent = data?.mode === 'saved' ? 'Saved run' : data ? 'Live run' : 'No run';

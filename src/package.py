@@ -25,6 +25,7 @@ def package(weights, stage, publish=False, snapshots=False):
             Path("data/processed/tiles") / (key + ".npz"), stage / "tiles" / (key + ".npz")
         )
     shutil.copyfile(weights, stage / "model.pt")
+    shutil.copyfile(weights.with_name("mumbai-vv.pt"), stage / "mumbai-vv.pt")
     digest = hashlib.sha256((stage / "model.pt").read_bytes()).hexdigest()
     print("model SHA256", digest, flush=True)
     if snapshots:
@@ -54,6 +55,7 @@ def package(weights, stage, publish=False, snapshots=False):
                     "README.md",
                     "requirements.txt",
                     "model.pt",
+                    "mumbai-vv.pt",
                     "tiles.json",
                     "sanctuary.geojson",
                     "shoreline.json",

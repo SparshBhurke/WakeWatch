@@ -10,6 +10,8 @@ from .acquire import BUNDLE, CACHE, download, rtc
 REVISION = "51c10cb65dabca0e667648dcb060651caa20a273"
 BASE = f"https://huggingface.co/spaces/SparshBhurke/wakewatch/resolve/{REVISION}"
 WEIGHTS = "6ba8cf936b1e30c045c8a981ea06a8aa8088d34926f71950d43380c08345fcd2"
+VV_REVISION = "557593cf46a0b77ba213374a0cded2223c0d9753"
+VV_WEIGHTS = "f0e3d6089b417c39227e222def88bd107da93ebbd9984a70b3616f93743933f7"
 
 
 def verified(url, path, checksum, algorithm="sha256"):
@@ -25,6 +27,11 @@ def verified(url, path, checksum, algorithm="sha256"):
 
 def weights():
     return verified(BASE + "/model.pt", Path("data/training/release.pt"), WEIGHTS)
+
+
+def vv_weights():
+    url = f"https://huggingface.co/spaces/SparshBhurke/wakewatch/resolve/{VV_REVISION}/mumbai-vv.pt"
+    return verified(url, Path("data/training/mumbai-vv.pt"), VV_WEIGHTS)
 
 
 def public():
@@ -62,13 +69,15 @@ def windows():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("task", choices=["predict", "weights", "public", "windows"])
+    p.add_argument("task", choices=["predict", "weights", "vv", "public", "windows"])
     p.add_argument("--tile", default="20240811T14_0")
     args = p.parse_args()
     if args.task == "predict":
         print(json.dumps(predict(args.tile)))
     elif args.task == "weights":
         print(weights())
+    elif args.task == "vv":
+        print(vv_weights())
     elif args.task == "public":
         print(public())
     else:

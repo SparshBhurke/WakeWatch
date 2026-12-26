@@ -39,6 +39,7 @@ class Radar(BaseModel):
     bounds: tuple[FiniteFloat, FiniteFloat, FiniteFloat, FiniteFloat]
     pixels: str = Field(max_length=5592408)
     orbit: Literal["ascending", "descending", "unknown"]
+    product: Literal["auto", "rtc", "copernicus", "gee"] = "auto"
 
     @model_validator(mode="after")
     def check_grid(self):
@@ -106,7 +107,7 @@ def parse_request(body, tiles):
             utc=upload.utc.astimezone(timezone.utc).isoformat(),
             scene="Sentinel-1 user window",
         )
-        payload = upload.radar.model_dump_json()
+        payload = upload.radar.model_dump_json(exclude_defaults=True)
     else:
         tile = tiles[upload.catalog_id].copy()
         payload = None
@@ -127,12 +128,46 @@ def check_output(data, tile):
     w, s, e, n = box
     if not (-180 <= w < e <= 180 and -81 < s < n < 85 and e - w < 1 and n - s < 0.3):
         raise ValueError("Invalid footprint")
-    image = data.get("preview")
-    if not isinstance(image, str) or len(image) > 750000:
-        raise ValueError("Invalid preview")
-    decoded = base64.b64decode(image, validate=True)
-    if decoded[:4] != b"RIFF" or decoded[8:12] != b"WEBP":
-        raise ValueError("Invalid preview")
+    if "quality" in data:
+        q = data["quality"]
+        counts = (
+            "pixels",
+            "grid_pixels",
+            "analyzed_pixels",
+            "vv_pixels",
+            "vh_pixels",
+            "paired_pixels",
+            "vh_filled_pixels",
+            "above_threshold",
+            "components",
+        )
+        if not isinstance(q, dict) or not all(
+            type(q.get(k)) is int and 0 <= q[k] <= 1536**2 for k in counts
+        ):
+            raise ValueError("Invalid radar quality")
+        low = q.get("vh_below_floor_fraction")
+        if not (
+            0 < q["analyzed_pixels"] <= q["grid_pixels"]
+            and q["above_threshold"] <= q["analyzed_pixels"]
+            and 0 < q["vv_pixels"] <= q["pixels"] <= 1024**2
+            and q["paired_pixels"] <= min(q["vv_pixels"], q["vh_pixels"])
+            and q["vh_pixels"] <= q["pixels"]
+            and q.get("reason") in ("missing_vh", "sparse_vh", "weak_vh", "dual")
+            and all(
+                type(v) in (int, float) and 0 <= v <= 1
+                for v in (data.get("threshold"), q.get("peak_score"), 0 if low is None else low)
+            )
+        ):
+            raise ValueError("Inconsistent radar quality")
+    for key, limit in (("preview", 750000), ("heatmap", 500000)):
+        if key == "heatmap" and key not in data:
+            continue
+        image = data.get(key)
+        if not isinstance(image, str) or len(image) > limit:
+            raise ValueError("Invalid preview")
+        decoded = base64.b64decode(image, validate=True)
+        if decoded[:4] != b"RIFF" or decoded[8:12] != b"WEBP":
+            raise ValueError("Invalid preview")
     tile["bounds"] = box
     return data
 

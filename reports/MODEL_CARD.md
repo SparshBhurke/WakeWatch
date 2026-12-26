@@ -1,5 +1,7 @@
 # WakeWatch U-Net v1
 
+This card covers the original dual-band release. See the [separate Mumbai VV model card](MUMBAI.md) for the experimental upload fallback, selection policy and held-out results.
+
 This card covers the public demo checkpoint. The [Channel Islands v2 experiment](channel-v2/README.md) evaluates a separate fine-tune and expanded local reference set.
 
 **Status** · Experimental binary segmentation of visible radar wake signatures. The release is suitable for an interactive research demonstration and error analysis. It falls short of the validation targets for surveillance.

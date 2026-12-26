@@ -31,6 +31,17 @@
 .upload-footer {border-top:1px solid var(--line);padding:14px 24px 17px}
 #uploadForm #uploadError {color:#ffcf89;margin:0 0 12px}
 #uploadStatus {color:#c7dbe5;margin-top:14px}
+#inputQuality {margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:13px}
+#inputQuality strong {color:var(--cyan);font-size:14px}
+#inputQuality p {margin:4px 0 9px;color:var(--muted);line-height:1.5}
+#inputQuality summary {cursor:pointer;font-weight:650;padding:4px 0}
+#qualityStats>div {display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--muted);padding:3px 0}
+#qualityStats b {color:var(--text);font:12px var(--mono);text-align:right}
+#heatAction {background:#10353f;border:1px solid #39717b;border-radius:8px;color:var(--cyan);width:100%;min-height:40px;margin-top:8px;font-weight:700}
+#heatAction[aria-pressed=true] {background:var(--cyan);color:var(--ink)}
+#heatLegend {font:11px var(--mono);color:var(--muted);padding:0 0 10px}
+#heatLegend span {display:block;height:6px;border-radius:6px;margin:5px 0 8px;background:linear-gradient(90deg,transparent,#15c6de 20%,#ffc340 50%,#ff3d6f)}
+#removeVH {margin-top:8px}
 @media(max-width:1320px) {
   .tools {gap:8px}
   .tools .outline {padding-inline:11px;gap:6px}

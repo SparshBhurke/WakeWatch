@@ -20,3 +20,6 @@ data/training/
 *.zip
 *.log
 scratch/
+reports/WakeWatch_Journal.docx
+reports/.journal-*.docx
+reports/~$*.docx

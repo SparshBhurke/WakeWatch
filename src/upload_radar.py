@@ -12,14 +12,14 @@ from rasterio.transform import array_bounds, from_bounds
 from rasterio.warp import Resampling, reproject, transform_bounds
 from scipy.ndimage import gaussian_filter
 
-from .features import channels
+from .features import channels, vv_channels
 from .inference import segment, wake_features
 
 MAX_SIDE = 1024
 
 
 def validate_window(window):
-    if not isinstance(window, dict) or set(window) != {
+    if not isinstance(window, dict) or set(window) - {"product"} != {
         "width",
         "height",
         "epsg",
@@ -28,6 +28,8 @@ def validate_window(window):
         "orbit",
     }:
         raise ValueError("Invalid radar window.")
+    if window.get("product", "auto") not in ("auto", "rtc", "copernicus", "gee"):
+        raise ValueError("Unknown product.")
     w, h, epsg = (window[k] for k in ("width", "height", "epsg"))
     if (
         not all(type(v) is int for v in (w, h, epsg))
@@ -81,49 +83,68 @@ def read_window(window, root):
     raw = base64.b64decode(window["pixels"], validate=True)
     a = np.frombuffer(raw, dtype="<i2").reshape(2, window["height"], window["width"])
     db = a.astype("float32") / 100
-    db[:, ((a <= -7500) | (a >= 6000)).any(axis=0)] = -9999
+    db[(a <= -7500) | (a >= 6000)] = -9999
+    # Some dB exporters write an entire placeholder VH channel of zeros.
+    # Individual zero dB measurements within a real channel remain valid.
+    if not np.any((db[1] != -9999) & (db[1] != 0)):
+        db[1].fill(-9999)
+    vv, vh = db > -75
+    joint = vv & vh
+    quality = dict(
+        product=window.get("product", "auto"),
+        pixels=vv.size,
+        vv_pixels=int(vv.sum()),
+        paired_pixels=int(joint.sum()),
+        vh_pixels=int(vh.sum()),
+    )
     source = from_bounds(*window["bounds"], window["width"], window["height"])
     if not (epsg == window["epsg"] and source.almost_equals(tf)):
         out = np.empty((2, *shape), "float32")
-        reproject(
-            db,
-            out,
-            src_transform=source,
-            src_crs=window["epsg"],
-            src_nodata=-9999,
-            dst_transform=tf,
-            dst_crs=epsg,
-            dst_nodata=-9999,
-            resampling=Resampling.bilinear,
-        )
+        # GDAL multi-band warps can interpolate invalid values across VH gaps.
+        for band in (0, 1):
+            reproject(
+                db[band],
+                out[band],
+                src_transform=source,
+                src_crs=window["epsg"],
+                src_nodata=-9999,
+                dst_transform=tf,
+                dst_crs=epsg,
+                dst_nodata=-9999,
+                resampling=Resampling.bilinear,
+            )
         db = out
-    valid = (db > -75).all(0)
+    valid = db[0] > -75
     if local:
         coast = json.loads((root / "shoreline.json").read_text())
         valid &= ~rasterize([(coast, 1)], out_shape=shape, transform=tf).astype(bool)
     if valid.mean() < 0.10:
         raise ValueError("Too few valid SAR pixels. Check units, shoreline and nodata.")
+    quality.update(grid_pixels=valid.size, analyzed_pixels=int(valid.sum()))
     tile = dict(
         epsg=epsg,
         transform=list(tf)[:6],
         orbit=window["orbit"],
         shape=list(shape),
         coast_mask=local,
+        quality=quality,
     )
     return db, valid, tile
 
 
-def preview(db, valid, tile):
+def preview(db, valid, tile, scores=None):
     h, w = valid.shape
     tf = Affine(*tile["transform"])
     box = transform_bounds(tile["epsg"], 3857, *array_bounds(h, w, tf))
     scale = 600 / max(box[2] - box[0], box[3] - box[1])
     width, height = [max(1, round((box[i + 2] - box[i]) * scale)) for i in (0, 1)]
-    vv = gaussian_filter(np.where(valid, db[0], np.median(db[0][valid])), 0.78)
-    lo, hi = np.percentile(vv[valid], [1, 99.5])
-    source = np.where(valid, 1 + np.clip((vv - lo) / max(hi - lo, 1), 0, 1) * 254, 0).astype(
-        "uint8"
-    )
+    if scores is None:
+        vv = gaussian_filter(np.where(valid, db[0], np.median(db[0][valid])), 0.78)
+        lo, hi = np.percentile(vv[valid], [1, 99.5])
+        values = (vv - lo) / max(hi - lo, 1)
+    else:
+        values = scores
+    source = np.where(valid, 1 + np.clip(values, 0, 1) * 254, 0).astype("uint8")
     img = np.zeros((height, width), "uint8")
     reproject(
         source,
@@ -140,11 +161,49 @@ def preview(db, valid, tile):
     rgba = np.dstack(
         [np.interp(img, [1, 80, 140, 200, 255], c) for c in colors.T] + [(img > 0) * 255]
     ).astype("uint8")
+    if scores is not None:
+        # Absolute scale. Never stretch a noise-only scene to full confidence.
+        ramp = np.array(
+            [
+                [21, 198, 222, 0],
+                [21, 198, 222, 132],
+                [255, 195, 64, 199],
+                [255, 61, 111, 245],
+            ]
+        )
+        rgba = np.dstack([np.interp(img, [1, 52, 128, 255], c) for c in ramp.T]).astype("uint8")
     buf = io.BytesIO()
     Image.fromarray(rgba).save(buf, format="WEBP", quality=87)
     return list(transform_bounds(3857, 4326, *box)), base64.b64encode(buf.getvalue()).decode(
         "ascii"
     )
+
+
+def select_input(db, valid, quality, limits):
+    """Base the routing decision on observed coverage before and after warping."""
+    paired = valid & (db[1] > -75)
+    coverage = min(
+        quality["paired_pixels"] / max(1, quality["vv_pixels"]),
+        paired.sum() / valid.sum(),
+    )
+    low = float((db[1, paired] < limits[2][0]).mean()) if paired.any() else None
+    quality["vh_below_floor_fraction"] = low
+    if not paired.any():
+        reason = "missing_vh"
+    elif coverage < 0.90:
+        reason = "sparse_vh"
+    elif low >= 0.5:
+        reason = "weak_vh"
+    else:
+        reason = "dual"
+    quality["reason"] = reason
+    if reason != "dual":
+        quality.update(normalization="vv_window_percentiles", vh_filled_pixels=0)
+        return vv_channels(db[0], valid)
+    # Only isolated holes in a usable VH band get the observed water median.
+    quality["vh_filled_pixels"] = int((valid & ~paired).sum())
+    vh = np.where(paired, db[1], np.median(db[1, paired]))
+    return channels(db[0], vh, valid)
 
 
 def predict_window(engine, window):
@@ -153,16 +212,36 @@ def predict_window(engine, window):
     h, w = valid.shape
     pad = ((0, max(0, 512 - h)), (0, max(0, 512 - w)))
     mask = np.pad(valid, pad)
-    raw = channels(*np.pad(db, ((0, 0), *pad), constant_values=-9999), mask)
-    prob = segment(engine.net, engine.device, raw, mask, engine.limits)[:h, :w]
+    quality = tile.pop("quality")
+    raw = select_input(db, valid, quality, engine.limits)
+    if quality["reason"] != "dual":
+        net, limits, threshold = engine.vv_model()
+        model = "WakeWatch Mumbai VV v1 (experimental)"
+    else:
+        net, limits, threshold = engine.net, engine.limits, engine.threshold
+        model = "WakeWatch U-Net v1"
+        if quality["product"] in ("copernicus", "gee"):
+            limits = np.percentile(raw[:, valid], [1, 99], axis=1).T
+            quality["normalization"] = "dual_window_percentiles"
+        else:
+            quality["normalization"] = "dual_release"
+    raw = np.pad(raw, ((0, 0), *pad))
+    prob = segment(net, engine.device, raw, mask, limits)[:h, :w]
+    quality.update(
+        peak_score=round(float(prob.max()), 6),
+        above_threshold=int(((prob >= threshold) & valid).sum()),
+    )
+    _, heatmap = preview(db, valid, tile, prob)
     area = engine.area if tile["epsg"] == 32611 else None
-    features = wake_features(prob, db, valid, tile, area, engine.threshold)
+    features = wake_features(prob, db, valid, tile, area, threshold, diagnostics=quality)
     return dict(
         type="FeatureCollection",
         tile_id="upload",
         features=features,
-        model="WakeWatch U-Net v1",
-        threshold=engine.threshold,
+        model=model,
+        threshold=threshold,
+        quality=quality,
+        heatmap=heatmap,
         bounds=bounds,
         preview=image,
         grid=tile,

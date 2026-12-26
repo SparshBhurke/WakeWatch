@@ -71,9 +71,14 @@ def line_fit(component, contrast, axis):
     return bool(separation(peak, theta) < 30), round(angle, 1) if angle else None
 
 
-def wake_features(prob, db, valid, tile, boundary, threshold, size_model=None):
+def wake_features(prob, db, valid, tile, boundary, threshold, size_model=None, diagnostics=None):
     mask = ndi.binary_closing((prob >= threshold) & valid, iterations=2) & valid
     labels, count = ndi.label(mask, np.ones((3, 3)))
+    rejected = {}
+
+    def reject(reason):
+        rejected[reason] = rejected.get(reason, 0) + 1
+
     tf = Affine(*tile["transform"])
     epsg = tile["epsg"]
     if (
@@ -99,16 +104,19 @@ def wake_features(prob, db, valid, tile, boundary, threshold, size_model=None):
     for i, sl in enumerate(ndi.find_objects(labels), 1):
         comp = labels[sl] == i
         if comp.sum() < 45 or max(comp.shape) < 25:
+            reject("small")
             continue
         offset = np.array([sl[1].start, sl[0].start])
         xy = np.argwhere(comp)[:, ::-1] + offset
         mu = xy.mean(0)
         eig, vec = np.linalg.eigh(np.cov(xy.T))
         if eig[1] < 4 * eig[0]:
+            reject("shape")
             continue
         axis = vec[:, -1]
         fit = line_fit(comp, contrast[sl], axis)
         if not fit:
+            reject("line")
             continue
         corroborated, arm = fit
         along = (xy - mu) @ axis
@@ -121,12 +129,15 @@ def wake_features(prob, db, valid, tile, boundary, threshold, size_model=None):
             axis = -axis
         length = float(np.ptp(along))
         if length < 28:
+            reject("short")
             continue
         if not reliable and (
             length < 100 or eig[1] < 15 * eig[0] or not corroborated or prob[sl][comp].mean() < 0.92
         ):
+            reject("origin")
             continue
         if not corroborated and (not reliable or nearest.min() > 50):
+            reject("contrast")
             continue
         # Measure a curved centreline by medians in 100 m cross-track strips.
         along = (xy - apex) @ axis
@@ -160,6 +171,7 @@ def wake_features(prob, db, valid, tile, boundary, threshold, size_model=None):
                 origin = apex
                 method = "mask_end"
         if not (0 <= origin[0] < valid.shape[1] and 0 <= origin[1] < valid.shape[0]):
+            reject("edge")
             continue
         X, Y = tf @ tuple(origin + 0.5)
         point = Point(X, Y)
@@ -173,6 +185,7 @@ def wake_features(prob, db, valid, tile, boundary, threshold, size_model=None):
             ]
         ).simplify(8)
         if geom.is_empty or not geom.is_valid or geom.geom_type not in ("Polygon", "MultiPolygon"):
+            reject("polygon")
             continue
         p = dict(
             wake_confidence=round(float(prob[sl][comp].mean()), 3),
@@ -211,6 +224,10 @@ def wake_features(prob, db, valid, tile, boundary, threshold, size_model=None):
             dict(type="Feature", geometry=mapping(transform(to_geo, geom)), properties=p)
         )
     features.sort(key=lambda f: f["properties"]["wake_confidence"], reverse=True)
+    if diagnostics is not None:
+        diagnostics.update(
+            components=count, rejected=rejected, truncated=max(0, len(features) - 40)
+        )
     return features[:40]
 
 
@@ -220,6 +237,8 @@ class Engine:
 
         self.root = Path(root)
         self.device = device
+        self.vv_weights = Path(weights).with_name("mumbai-vv.pt")
+        self._vv_model = None
         self.net, self.limits, self.threshold = load_model(weights, device)
         self.tiles = {t["id"]: t for t in json.loads((self.root / "tiles.json").read_text())}
         boundary = json.loads((self.root / "sanctuary.geojson").read_text())
@@ -232,6 +251,13 @@ class Engine:
             import joblib
 
             self.size_model = joblib.load(self.root / "size.joblib")
+
+    def vv_model(self):
+        from .model import load_model
+
+        if self._vv_model is None:
+            self._vv_model = load_model(self.vv_weights, self.device)
+        return self._vv_model
 
     def predict(self, tile_id):
         tile = self.tiles[tile_id]

@@ -94,9 +94,6 @@ def fit(config=CONFIG, out=OUT, init=RELEASE, resume=False):
     torch.manual_seed(cfg["seed"])
     out.mkdir(exist_ok=True, parents=True)
     model, limits, _ = load_model(init, device)
-    model.to(memory_format=torch.channels_last)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=cfg["lr"])
-    scaler = torch.amp.GradScaler("cuda", enabled=device == "cuda")
     table = inventory()
     digest = fingerprint()
     rows = [r for r in table if r["split"] != "test"]
@@ -112,6 +109,15 @@ def fit(config=CONFIG, out=OUT, init=RELEASE, resume=False):
         replay = random.sample(pool, min(len(pool), 72))
         for k in replay:
             store[k] = read_chip(TRAIN / (k + ".npz"), limits, cfg["input"])
+    train_chips(cfg, model, limits, pos, neg, val, replay, store, out, digest, resume)
+
+
+def train_chips(cfg, model, limits, pos, neg, val, replay, store, out, digest, resume):
+    """Shared training loop. Only validation chips select threshold and epoch."""
+    device = next(model.parameters()).device.type
+    model.to(memory_format=torch.channels_last)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=cfg["lr"])
+    scaler = torch.amp.GradScaler("cuda", enabled=device == "cuda")
     print(
         "device",
         device,

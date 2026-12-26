@@ -147,3 +147,44 @@ def test_upload_window_and_ais_in_browser(page, tmp_path):
     pixels = np.frombuffer(base64.b64decode(radar["pixels"]), dtype="<i2").reshape(2, -1)
     assert (pixels[0] == -1000).all() and (pixels[1] == -2000).all()
     assert len(sent["reports"]) == len(list(csv.DictReader(sample.read_text().splitlines())))
+
+
+@pytest.mark.parametrize("paired", [False, True])
+def test_browser_keeps_vv_when_vh_is_missing(page, tmp_path, paired):
+    import base64
+
+    import numpy as np
+    import rasterio
+    from rasterio.transform import from_origin
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.click("#openUpload")
+    for pol in ["VV", "VH"] if paired else ["VV"]:
+        path = tmp_path / f"test_{pol}_(Raw).tiff"
+        with rasterio.open(
+            path,
+            "w",
+            driver="GTiff",
+            width=128,
+            height=128,
+            count=1,
+            dtype="float32",
+            crs="EPSG:32643",
+            transform=from_origin(267000, 2081280, 10, 10),
+        ) as t:
+            values = np.full((128, 128), 0.01 if pol == "VH" else 0.1, dtype=np.float32)
+            if pol == "VH":
+                values[:64] = 0
+            t.write(values, 1)
+        page.set_input_files("#rasterFile" if pol == "VV" else "#vhFile", path)
+        page.wait_for_selector("#rasterInfo")
+    assert page.input_value("#units") == "linear"
+    page.fill("#acquired", "2024-12-02T01:03:41")
+    page.route("**/api/uploads", lambda route: route.fulfill(status=422, json={"detail": "test"}))
+    with page.expect_request("**/api/uploads") as event:
+        page.click("#submitUpload")
+    radar = event.value.post_data_json["radar"]
+    assert radar["product"] == "copernicus"
+    a = np.frombuffer(base64.b64decode(radar["pixels"]), dtype="<i2").reshape(2, 128, 128)
+    assert (a[0] == -1000).all() and (a[1, :64] == -10000).all()
+    assert (a[1, 64:] == (-2000 if paired else -10000)).all()

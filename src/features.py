@@ -17,6 +17,21 @@ def channels(vv, vh, valid):
     return np.stack([vv, lee(vv, valid), vh]).astype("float32")
 
 
+def vv_channels(vv, valid):
+    """VV-only model inputs. Robust to a constant radiometric offset in dB."""
+    filtered = lee(vv, valid)
+
+    # Contrast between a narrow trail and its surrounding sea, excluding holes.
+    def smooth(size):
+        return uniform_filter(np.where(valid, vv, 0.0), size) / uniform_filter(
+            valid.astype("float32"), size
+        ).clip(1 / (size * size))
+
+    raw = np.stack([vv, filtered, smooth(5) - smooth(41)]).astype("float32")
+    limits = np.percentile(raw[:, valid], [1, 99], axis=1).T
+    return normalize(raw, valid, limits)
+
+
 def normalize(raw, valid, limits):
     lo, hi = np.array(limits, dtype="float32").T[:, :, None, None]
     result = ((raw - lo) / (hi - lo).clip(0.001)).clip(0, 1)

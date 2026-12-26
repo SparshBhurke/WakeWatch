@@ -68,10 +68,12 @@
       <label><i data-icon="image"></i>SAR imagery<input id="showSAR" type="checkbox" checked></label>
       <div class="opacity"><label for="opacity">Opacity</label><input id="opacity" type="range" min="0" max="100" value="100"><output for="opacity" id="opacityLabel">100%</output></div>
       <label><i data-icon="wave"></i>Wake polygons<input id="showWake" type="checkbox" checked></label>
+      <label id="heatControl" hidden><i data-icon="layers"></i>Wake heatmap<input id="showHeat" type="checkbox"></label>
+      <div id="heatLegend" hidden><span></span>Pixel score · 0 to 1 · uncalibrated</div>
       <label><i data-icon="vessel"></i>AIS vessels<input id="showAIS" type="checkbox" checked></label>
       <label><i data-icon="boundary"></i>Sanctuary boundary<input id="showZone" type="checkbox" checked></label>
     </section>
-    <div class="source"><span class="online" id="api">Connecting</span><span>U-Net v1</span></div>
+    <div class="source"><span class="online" id="api">Connecting</span><span id="modelName">U-Net v1</span></div>
   </aside>
   <section class="workspace" aria-label="Map and wake counts">
     <div class="viewport">
@@ -108,6 +110,12 @@
         </div>
         <div id="results"></div>
         <p id="uploadStatus" hidden></p>
+        <div id="inputQuality" hidden>
+          <strong id="bandMode"></strong>
+          <p id="qualitySummary"></p>
+          <details><summary>Input quality &amp; scores</summary><div id="qualityStats"></div></details>
+          <button type="button" id="heatAction" aria-pressed="false">Show wake heatmap</button>
+        </div>
       </div>
       <div id="detail"></div>
     </section>
@@ -133,10 +141,11 @@
       </div>
       <fieldset id="radarFields">
         <h3><i data-icon="sat"></i>Sentinel-1 radar</h3>
-        <p>Choose calibrated, north-up VV and VH imagery near 10 m spacing. Use a two-band GeoTIFF or add the VV file first.</p>
+        <p>Choose calibrated VV near 10 m spacing, north up. Add VH in the same file or separately. Missing or weak VH switches to the experimental VV-only model.</p>
         <label class="file-field"><i data-icon="image"></i><span id="rasterName">Choose a GeoTIFF</span><small>.tif</small><input type="file" id="rasterFile" accept=".tif,.tiff" required></label>
         <p id="rasterInfo" hidden></p>
-        <label class="file-field" id="vhField" hidden><i data-icon="image"></i><span id="vhName">Choose matching VH</span><small>.tif</small><input type="file" id="vhFile" accept=".tif,.tiff"></label>
+        <label class="file-field" id="vhField" hidden><i data-icon="image"></i><span id="vhName">Add matching VH (optional)</span><small>.tif</small><input type="file" id="vhFile" accept=".tif,.tiff"></label>
+        <button type="button" id="removeVH" class="reset" hidden>Remove VH</button>
         <div class="upload-grid" id="bandChoices" hidden>
           <label>VV band<select id="vvBand"></select></label>
           <label>VH band<select id="vhBand"></select></label>
@@ -153,6 +162,7 @@
         </details>
         <label class="utc">Acquisition time (UTC)<input type="datetime-local" id="acquired" step="0.001" min="2014-01-01T00:00" max="2100-12-31T23:59:59" required></label>
         <div class="upload-grid">
+          <label>Radar product<select id="product"><option value="auto">Auto · standard</option><option value="copernicus">Copernicus Raw</option><option value="gee">Earth Engine GRD</option><option value="rtc">Planetary RTC</option></select></label>
           <label>Pixel units<select id="units"><option value="db">Decibels (dB)</option><option value="linear">Linear power</option></select></label>
           <label>Orbit<select id="uploadOrbit"><option value="unknown">Unknown</option><option value="ascending">Ascending</option><option value="descending">Descending</option></select></label>
         </div>
@@ -199,7 +209,7 @@
   <div class="explain">
     <p>Explore historical Sentinel-1 radar scenes from the Santa Barbara Channel. Select the date to browse tiles or filter for scenes with saved wake detections.</p>
     <h3>Upload your own scene</h3>
-    <p>Choose Upload data, then supply calibrated VV/VH in WGS84 UTM, EPSG:4326 or EPSG:3857 and the UTC acquisition time. For larger scenes, select the pixel window to analyze. Outside the pilot area the shoreline mask is unavailable. Use open-water imagery.</p>
+    <p>Choose Upload data, then supply calibrated VV with optional VH in WGS84 UTM, EPSG:4326 or EPSG:3857 and the UTC acquisition time. For Copernicus Browser, choose Raw VV and VH, 32-bit float and linear power. The heatmap shows scores before geometry checks. A bright patch alone does not confirm a wake. Outside the pilot area use open water because the shoreline mask is unavailable.</p>
     <p>CSV-only mode pairs your reports with the selected archive image. The matcher uses your CSV exclusively. SOG, COG and Length are optional. Export to keep your result before changing scenes.</p>
     <h3>Explore the map</h3>
     <p><b>Analysis</b> shows the selected layers. <b>Radar</b> hides annotations. In <b>Compare</b>, drag the handle to reveal the radar preview on the left and the analysis on the right. Zoom or pan either side. Use the crosshair to fit the whole tile.</p>
